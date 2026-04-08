@@ -108,6 +108,81 @@ export type PlannerScoreResponse = {
 
 export type PromotionRecord = OverviewSnapshot["promotions"][number];
 
+export type MarketOverview = {
+  dataset: OverviewSnapshot["dataset"];
+  connectors: Array<{
+    connector: string;
+    status: string;
+    last_sync: string;
+    detail: string;
+  }>;
+  universe: Array<{
+    symbol: string;
+    venue: string;
+    asset_class: string;
+    liquidity_bucket: string;
+    active_orbit_id?: string;
+    phase?: number;
+    anomaly_score?: number;
+  }>;
+  latest_signal: {
+    symbol: string;
+    dataset_id: string;
+    signal: string;
+    confidence: number;
+    orbit_id?: string;
+    phase?: number;
+    risk_overlay: string;
+    explanation: string[];
+  };
+  latest_backtest: {
+    dataset_id: string;
+    strategy: string;
+    symbols: string[];
+    total_return: number;
+    sharpe_proxy: number;
+    max_drawdown: number;
+    turnover: number;
+    status: string;
+    notes: string[];
+  };
+  risk: {
+    dataset_id: string;
+    gross_exposure: number;
+    net_exposure: number;
+    drawdown: number;
+    concentration: number;
+    kill_switch_armed: boolean;
+    notes: string[];
+  };
+  benchmark: OverviewSnapshot["benchmark"];
+};
+
+export type SignalScore = MarketOverview["latest_signal"];
+export type BacktestRun = MarketOverview["latest_backtest"];
+export type RiskState = MarketOverview["risk"];
+export type IngestJobResult = {
+  job_id: string;
+  dataset_id: string;
+  source: string;
+  symbols: string[];
+  status: string;
+  detail: string;
+};
+export type FeatureBackfillResult = {
+  dataset_id: string;
+  features_generated: number;
+  horizons: string[];
+  detail: string;
+};
+export type MemoryExtractResult = {
+  dataset_id: string;
+  orbit_count: number;
+  row_spec_count: number;
+  horizon: string;
+  detail: string;
+};
+
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -125,6 +200,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   overview: () => request<OverviewSnapshot>("/overview"),
+  marketOverview: () => request<MarketOverview>("/markets/overview"),
   datasets: () => request<Array<{ id: string }>>("/datasets"),
   row: (id: string) => request(`/rows/${id}`),
   retrieval: (text: string, limit = 5) =>
@@ -140,6 +216,33 @@ export const api = {
   benchmarks: () =>
     request<OverviewSnapshot["benchmark"]>("/benchmarks/run", {
       method: "POST",
+    }),
+  signalScore: (datasetId: string, symbol: string, horizon = "1h") =>
+    request<SignalScore>("/signals/score", {
+      method: "POST",
+      body: JSON.stringify({ dataset_id: datasetId, symbol, horizon }),
+    }),
+  backtestRun: (datasetId: string, strategy: string, symbols: string[]) =>
+    request<BacktestRun>("/backtests/run", {
+      method: "POST",
+      body: JSON.stringify({ dataset_id: datasetId, strategy, symbols }),
+    }),
+  riskState: (datasetId = "market-regime-traces") =>
+    request<RiskState>(`/risk/portfolio?dataset_id=${datasetId}`),
+  ingestJob: (datasetId: string, source: string, symbols: string[]) =>
+    request<IngestJobResult>("/ingest/jobs", {
+      method: "POST",
+      body: JSON.stringify({ dataset_id: datasetId, source, symbols }),
+    }),
+  featureBackfill: (datasetId: string, symbols: string[], horizons: string[]) =>
+    request<FeatureBackfillResult>("/features/backfill", {
+      method: "POST",
+      body: JSON.stringify({ dataset_id: datasetId, symbols, horizons }),
+    }),
+  memoryExtract: (datasetId: string, symbols: string[], horizon: string) =>
+    request<MemoryExtractResult>("/memory/extract", {
+      method: "POST",
+      body: JSON.stringify({ dataset_id: datasetId, symbols, horizon }),
     }),
   promotions: () => request<PromotionRecord[]>("/promotions"),
   promote: (datasetId: string, orbitId: string | null, note: string) =>

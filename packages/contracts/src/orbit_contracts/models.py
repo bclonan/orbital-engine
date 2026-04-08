@@ -32,6 +32,76 @@ class DatasetMetadata(BaseModel):
     domain: str = "structured-traces"
 
 
+class MarketBar(BaseModel):
+    timestamp: str
+    symbol: str
+    open: float
+    high: float
+    low: float
+    close: float
+    volume: float
+
+
+class MarketConnectorStatus(BaseModel):
+    connector: str
+    status: str
+    last_sync: str
+    detail: str
+
+
+class MarketUniverseItem(BaseModel):
+    symbol: str
+    venue: str
+    asset_class: str
+    liquidity_bucket: str
+    active_orbit_id: str | None = None
+    phase: int | None = None
+    anomaly_score: float | None = None
+
+
+class IngestJobRequest(BaseModel):
+    dataset_id: str
+    source: str
+    symbols: list[str]
+    mode: str = "batch"
+
+
+class IngestJobResult(BaseModel):
+    job_id: str
+    dataset_id: str
+    source: str
+    symbols: list[str]
+    status: str
+    detail: str
+
+
+class FeatureBackfillRequest(BaseModel):
+    dataset_id: str
+    symbols: list[str]
+    horizons: list[str]
+
+
+class FeatureBackfillResult(BaseModel):
+    dataset_id: str
+    features_generated: int
+    horizons: list[str]
+    detail: str
+
+
+class MemoryExtractRequest(BaseModel):
+    dataset_id: str
+    symbols: list[str] = Field(default_factory=list)
+    horizon: str = "1h"
+
+
+class MemoryExtractResult(BaseModel):
+    dataset_id: str
+    orbit_count: int
+    row_spec_count: int
+    horizon: str
+    detail: str
+
+
 class SequenceRow(BaseModel):
     id: str
     label: str
@@ -176,6 +246,64 @@ class PlannerScoreResponse(BaseModel):
     anomaly_score: float
     candidates: list[PlannerCandidate]
     reasoning: list[str] = Field(default_factory=list)
+
+
+class SignalScoreRequest(BaseModel):
+    dataset_id: str
+    symbol: str
+    horizon: str = "1h"
+    query: str = "score next regime"
+
+
+class SignalScore(BaseModel):
+    symbol: str
+    dataset_id: str
+    signal: str
+    confidence: float
+    orbit_id: str | None
+    phase: int | None
+    risk_overlay: str
+    explanation: list[str] = Field(default_factory=list)
+
+
+class BacktestRunRequest(BaseModel):
+    dataset_id: str
+    strategy: str
+    symbols: list[str]
+    fee_bps: float = 5.0
+    slippage_bps: float = 3.0
+
+
+class BacktestRun(BaseModel):
+    dataset_id: str
+    strategy: str
+    symbols: list[str]
+    total_return: float
+    sharpe_proxy: float
+    max_drawdown: float
+    turnover: float
+    status: str
+    notes: list[str] = Field(default_factory=list)
+
+
+class RiskState(BaseModel):
+    dataset_id: str
+    gross_exposure: float
+    net_exposure: float
+    drawdown: float
+    concentration: float
+    kill_switch_armed: bool
+    notes: list[str] = Field(default_factory=list)
+
+
+class MarketOverview(BaseModel):
+    dataset: DatasetMetadata
+    connectors: list[MarketConnectorStatus]
+    universe: list[MarketUniverseItem]
+    latest_signal: SignalScore
+    latest_backtest: BacktestRun
+    risk: RiskState
+    benchmark: BenchmarkReport | None = None
 
 
 class PromotionRequest(BaseModel):

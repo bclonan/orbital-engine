@@ -2,7 +2,17 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
 
-from orbit_contracts import DatasetPayload, PlannerScoreRequest, PromotionRequest, RetrievalQuery
+from orbit_contracts import (
+    BacktestRunRequest,
+    DatasetPayload,
+    FeatureBackfillRequest,
+    IngestJobRequest,
+    MemoryExtractRequest,
+    PlannerScoreRequest,
+    PromotionRequest,
+    RetrievalQuery,
+    SignalScoreRequest,
+)
 
 from orbit_api.main import runtime
 
@@ -18,6 +28,11 @@ def health() -> dict[str, str]:
 @router.get("/overview")
 def overview(dataset_id: str = DEFAULT_DATASET):
     return runtime.overview(dataset_id)
+
+
+@router.get("/markets/overview")
+def market_overview(dataset_id: str = "market-regime-traces"):
+    return runtime.market_overview(dataset_id)
 
 
 @router.get("/datasets")
@@ -38,6 +53,21 @@ def import_dataset(payload: DatasetPayload):
 @router.post("/runs/extract")
 def run_extract(dataset_id: str = DEFAULT_DATASET):
     return runtime.extract(dataset_id)
+
+
+@router.post("/ingest/jobs")
+def create_ingest_job(request: IngestJobRequest):
+    return runtime.ingest_job(request)
+
+
+@router.post("/features/backfill")
+def features_backfill(request: FeatureBackfillRequest):
+    return runtime.features_backfill(request)
+
+
+@router.post("/memory/extract")
+def memory_extract(request: MemoryExtractRequest):
+    return runtime.memory_extract(request)
 
 
 @router.get("/orbits")
@@ -61,6 +91,21 @@ def retrieval_query(query: RetrievalQuery, dataset_id: str = DEFAULT_DATASET):
 @router.post("/benchmarks/run")
 def run_benchmarks(dataset_id: str = DEFAULT_DATASET):
     return runtime.benchmark(dataset_id)
+
+
+@router.post("/signals/score")
+def signal_score(request: SignalScoreRequest):
+    return runtime.signal_score(request)
+
+
+@router.post("/backtests/run")
+def run_backtest(request: BacktestRunRequest):
+    return runtime.backtest_run(request)
+
+
+@router.get("/risk/portfolio")
+def get_risk_portfolio(dataset_id: str = "market-regime-traces"):
+    return runtime.risk_portfolio(dataset_id)
 
 
 @router.post("/planner/score")

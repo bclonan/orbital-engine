@@ -76,3 +76,14 @@ This log tracks structural changes to the project foundation as the spec evolves
 - Altered `README.md` to expose the command.
 - Removed nothing.
 - Why: make the full validation workflow easy to rerun consistently from one command.
+
+## 2026-04-08 - Markets execution and validation blueprint implementation
+
+- Added `data/seed/market-regime-traces.json`.
+- Extended shared contracts with market execution, signal, backtest, risk, and connector models.
+- Added market-facing runtime services and API routes for ingest, feature backfill, memory extraction, signals, backtests, portfolio risk, and markets overview.
+- Added Vue operator views for markets workbench, backtests, and risk.
+- Added `docs/markets-execution-blueprint.md`, `docs/markets-backlog-workbook.md`, and `docs/markets-benchmark-harness-plan.md`.
+- Altered `README.md` and `docs/validation-program.md` to include the markets profile.
+- Removed nothing.
+- Why: complete the attached markets execution and validation blueprints in repo-native form with runnable APIs, seeded data, operator surfaces, and blueprint documentation.

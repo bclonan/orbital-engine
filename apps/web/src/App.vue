@@ -5,11 +5,14 @@ const route = useRoute();
 
 const navItems = [
   { label: "Overview", to: "/" },
+  { label: "Markets", to: "/markets" },
   { label: "Datasets", to: "/datasets" },
   { label: "Orbits", to: "/orbits" },
   { label: "Planner", to: "/planner" },
   { label: "Retrieval Lab", to: "/retrieval" },
   { label: "Benchmarks", to: "/benchmarks" },
+  { label: "Backtests", to: "/backtests" },
+  { label: "Risk", to: "/risk" },
   { label: "Governance", to: "/governance" },
 ];
 </script>

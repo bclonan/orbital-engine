@@ -303,6 +303,12 @@ If you want the repo-specific falsifiable benchmark gates derived from the valid
 
 [Validation Program](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/validation-program.md)
 
+For the markets-specific execution, backlog, and benchmark blueprints, read:
+
+- [Markets Execution Blueprint](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/markets-execution-blueprint.md)
+- [Markets Backlog Workbook](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/markets-backlog-workbook.md)
+- [Markets Benchmark Harness Plan](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/markets-benchmark-harness-plan.md)
+
 ## Operational Notes
 
 - Local persistence is JSON-backed by design so development stays simple.
@@ -310,6 +316,7 @@ If you want the repo-specific falsifiable benchmark gates derived from the valid
 - The current `vector`, `graph`, and `memory` baselines are local proxy baselines intended for clean scaffolding, not final production-strength benchmark claims.
 - The included benchmark suite is a strong starting point, but broader claims should wait until real agent or workflow traces are added.
 - Semi-real datasets now exist for `real-agent-traces` and `workflow-remediation-traces` to exercise the integration and validation paths locally.
+- A markets profile dataset now exists at `market-regime-traces` and drives the new markets workbench, signal, backtest, and risk surfaces.
 
 ## Change Tracking
 

@@ -133,6 +133,7 @@ Use domains with explicit state and repeated dynamics:
 - code/test/build loops
 - incident remediation
 - structured observability traces
+- market-state sequences
 
 Do not start with arbitrary open-domain prose.
 

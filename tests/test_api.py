@@ -44,3 +44,32 @@ def test_promotions_endpoint_records_approval():
     listing = client.get("/promotions")
     assert listing.status_code == 200
     assert any(item["note"] == "Benchmark-backed promotion" for item in listing.json())
+
+
+def test_market_overview_endpoint_returns_markets_profile():
+    response = client.get("/markets/overview")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["dataset"]["id"] == "market-regime-traces"
+    assert len(payload["connectors"]) >= 1
+    assert len(payload["universe"]) >= 3
+
+
+def test_markets_signal_and_backtest_endpoints_work():
+    signal = client.post(
+        "/signals/score",
+        json={"dataset_id": "market-regime-traces", "symbol": "BTC", "horizon": "1h"},
+    )
+    assert signal.status_code == 200
+    assert signal.json()["symbol"] == "BTC"
+
+    backtest = client.post(
+        "/backtests/run",
+        json={
+            "dataset_id": "market-regime-traces",
+            "strategy": "orbit-hybrid-regime",
+            "symbols": ["BTC", "SPY"],
+        },
+    )
+    assert backtest.status_code == 200
+    assert backtest.json()["status"] == "completed"

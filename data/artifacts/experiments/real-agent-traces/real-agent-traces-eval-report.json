@@ -15,8 +15,8 @@
       "sink_risk_calibration": 1.0,
       "retrieval_precision": 0.778,
       "anomaly_f1": 0.651,
-      "avg_latency_ms": 0.118,
-      "latency_budget_ratio": 0.892,
+      "avg_latency_ms": 0.137,
+      "latency_budget_ratio": 1.003,
       "task_success": 0.587,
       "full_weight_update_required": false,
       "explicit_memory_adaptation_visible": false
@@ -32,8 +32,8 @@
       "sink_risk_calibration": 1.0,
       "retrieval_precision": 0.778,
       "anomaly_f1": 0.5,
-      "avg_latency_ms": 0.112,
-      "latency_budget_ratio": 0.892,
+      "avg_latency_ms": 0.138,
+      "latency_budget_ratio": 1.003,
       "task_success": 0.759,
       "full_weight_update_required": false,
       "explicit_memory_adaptation_visible": true
@@ -49,8 +49,8 @@
       "sink_risk_calibration": 1.0,
       "retrieval_precision": 0.778,
       "anomaly_f1": 0.5,
-      "avg_latency_ms": 0.112,
-      "latency_budget_ratio": 0.892,
+      "avg_latency_ms": 0.138,
+      "latency_budget_ratio": 1.003,
       "task_success": 0.759,
       "full_weight_update_required": true,
       "explicit_memory_adaptation_visible": true
@@ -66,8 +66,8 @@
       "sink_risk_calibration": 1.0,
       "retrieval_precision": 0.778,
       "anomaly_f1": 0.5,
-      "avg_latency_ms": 0.112,
-      "latency_budget_ratio": 0.892,
+      "avg_latency_ms": 0.138,
+      "latency_budget_ratio": 1.003,
       "task_success": 0.759,
       "full_weight_update_required": true,
       "explicit_memory_adaptation_visible": true
