@@ -1,0 +1,15 @@
+[project]
+name = "orbit-contracts"
+version = "0.1.0"
+description = "Shared contracts for Orbit-AI Engine."
+requires-python = ">=3.10"
+dependencies = [
+  "pydantic>=2.7,<3.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orbit_contracts"]

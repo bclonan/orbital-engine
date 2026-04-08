@@ -1,0 +1,105 @@
+{
+  "dataset": {
+    "id": "reference-orbit-sequences",
+    "name": "Reference Orbit Sequences",
+    "description": "Synthetic reference dataset derived from the provided orbit diagrams and proof anchors.",
+    "version": "2026.04.08",
+    "field": 19,
+    "row_count": 12,
+    "column_count": 24
+  },
+  "rows": [
+    {
+      "id": "row-01",
+      "label": "row 1",
+      "sequence": [11, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12]
+    },
+    {
+      "id": "row-02",
+      "label": "row 2",
+      "sequence": [10, 1, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4]
+    },
+    {
+      "id": "row-03",
+      "label": "row 3",
+      "sequence": [6, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8]
+    },
+    {
+      "id": "row-04",
+      "label": "row 4",
+      "sequence": [16, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13]
+    },
+    {
+      "id": "row-05",
+      "label": "row 5",
+      "sequence": [18, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4]
+    },
+    {
+      "id": "row-06",
+      "label": "row 6",
+      "sequence": [17, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14]
+    },
+    {
+      "id": "row-07",
+      "label": "row 7",
+      "sequence": [4, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14]
+    },
+    {
+      "id": "row-08",
+      "label": "row 8",
+      "sequence": [3, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9]
+    },
+    {
+      "id": "row-09",
+      "label": "row 9",
+      "sequence": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    },
+    {
+      "id": "row-10",
+      "label": "row 10",
+      "sequence": [1, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12]
+    },
+    {
+      "id": "row-11",
+      "label": "row 11",
+      "sequence": [14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9, 14, 15, 9]
+    },
+    {
+      "id": "row-12",
+      "label": "row 12",
+      "sequence": [12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4]
+    }
+  ],
+  "retrieval_tasks": [
+    {
+      "id": "q-c8",
+      "text": "find 8 cycle rows",
+      "expected_row_ids": ["row-01", "row-02", "row-03", "row-04", "row-05", "row-10", "row-12"]
+    },
+    {
+      "id": "q-c3",
+      "text": "find 3 cycle rows",
+      "expected_row_ids": ["row-06", "row-07", "row-08", "row-11"]
+    },
+    {
+      "id": "q-sink",
+      "text": "find sink rows",
+      "expected_row_ids": ["row-09"]
+    }
+  ],
+  "anomaly_rows": [
+    {
+      "id": "anom-01",
+      "label": "delayed convergence",
+      "sequence": [10, 1, 16, 11, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8, 13, 4, 12, 7, 2, 3, 5, 8],
+      "expected_type": "delayed_convergence"
+    },
+    {
+      "id": "anom-02",
+      "label": "unexpected sink",
+      "sequence": [18, 7, 2, 3, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      "expected_type": "unexpected_sink"
+    }
+  ]
+}
+

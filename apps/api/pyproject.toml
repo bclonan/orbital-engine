@@ -1,0 +1,30 @@
+[project]
+name = "orbit-api"
+version = "0.1.0"
+description = "FastAPI runtime for the Orbit-AI Engine."
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.111,<1.0",
+  "uvicorn>=0.30,<1.0",
+  "orbit-contracts",
+  "orbit-engine",
+  "orbit-ai-core",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.2,<9.0",
+  "httpx>=0.27,<1.0",
+]
+
+[tool.uv.sources]
+orbit-contracts = { workspace = true }
+orbit-engine = { workspace = true }
+orbit-ai-core = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orbit_api"]

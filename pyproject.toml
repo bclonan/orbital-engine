@@ -1,0 +1,17 @@
+[tool.uv.workspace]
+members = [
+  "apps/api",
+  "packages/contracts",
+  "packages/orbit-engine",
+  "packages/ai-core",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [
+  "apps/api/src",
+  "packages/contracts/src",
+  "packages/orbit-engine/src",
+  "packages/ai-core/src",
+]
+testpaths = ["tests"]
+
