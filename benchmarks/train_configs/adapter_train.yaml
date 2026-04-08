@@ -1,0 +1,14 @@
+name: "adapter-train"
+dataset_ids:
+  - "real-agent-traces"
+  - "workflow-remediation-traces"
+mode: "adapter"
+training_tasks:
+  - "next_state_prediction"
+  - "retrieval_rerank"
+  - "anomaly_classification"
+base_model_family: "open-instruct-medium"
+adapter_type: "lora"
+prompt_template_version: "orbit-adapter-v1"
+artifact_dir: "data/artifacts/experiments"
+

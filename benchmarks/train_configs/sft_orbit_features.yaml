@@ -1,0 +1,14 @@
+name: "sft-orbit-features"
+dataset_ids:
+  - "real-agent-traces"
+mode: "sft"
+training_tasks:
+  - "next_state_prediction"
+  - "retrieval_rerank"
+conditioning:
+  include_row_features: true
+  include_retrieval_channels: true
+  include_planner_candidates: true
+base_model_family: "open-instruct-medium"
+prompt_template_version: "orbit-sft-v1"
+artifact_dir: "data/artifacts/experiments"

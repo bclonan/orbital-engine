@@ -1,0 +1,19 @@
+{
+  "dataset_id": "real-agent-traces",
+  "dataset_version": "2026.04.08",
+  "output_dir": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\real-agent-traces",
+  "files": {
+    "next_state_prediction": {
+      "path": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\real-agent-traces\\next_state_prediction.jsonl",
+      "count": 3
+    },
+    "retrieval_rerank": {
+      "path": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\real-agent-traces\\retrieval_rerank.jsonl",
+      "count": 3
+    },
+    "anomaly_classification": {
+      "path": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\real-agent-traces\\anomaly_classification.jsonl",
+      "count": 12
+    }
+  }
+}

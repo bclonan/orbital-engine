@@ -8,13 +8,13 @@ datasets:
       - "orbitbench"
       - "planning"
   - id: "real-agent-traces"
-    kind: "planned"
+    kind: "semi_real"
     suites:
       - "agent-memory"
       - "retrieval"
       - "planning"
   - id: "workflow-remediation-traces"
-    kind: "planned"
+    kind: "semi_real"
     suites:
       - "orbitbench"
       - "anomaly"

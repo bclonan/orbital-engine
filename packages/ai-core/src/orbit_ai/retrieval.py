@@ -21,6 +21,7 @@ def tokenize(text: str) -> list[str]:
 
 def row_terms(row_spec: RowSpec) -> list[str]:
     terms = [row_spec.label.lower(), row_spec.terminal_component, row_spec.terminal_type.value]
+    terms.extend(tokenize(row_spec.label))
     terms.extend(str(value) for value in row_spec.sequence[:10])
     terms.extend([f"period{len(row_spec.cycle)}", f"phase{row_spec.phase_offset}"])
     if row_spec.terminal_type == TerminalType.SINK:

@@ -1,0 +1,135 @@
+{
+  "dataset_id": "reference-orbit-sequences",
+  "dataset_version": "2026.04.08",
+  "manifest_path": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\reference-orbit-sequences\\manifest.json",
+  "benchmark_suite": "OrbitBench",
+  "modes": {
+    "raw": {
+      "mode": "raw",
+      "replay_exactness": 1.0,
+      "answer_fidelity": 0.592,
+      "compression_ratio": 6.0,
+      "token_reduction_fraction": 0.833,
+      "token_reduction_x": 6.0,
+      "planner_state_accuracy": 0.333,
+      "sink_risk_calibration": 1.0,
+      "retrieval_precision": 0.444,
+      "anomaly_f1": 1.0,
+      "avg_latency_ms": 0.109,
+      "latency_budget_ratio": 0.56,
+      "task_success": 0.592,
+      "full_weight_update_required": false,
+      "explicit_memory_adaptation_visible": false
+    },
+    "sidecar": {
+      "mode": "sidecar",
+      "replay_exactness": 1.0,
+      "answer_fidelity": 0.926,
+      "compression_ratio": 6.0,
+      "token_reduction_fraction": 0.833,
+      "token_reduction_x": 6.0,
+      "planner_state_accuracy": 1.0,
+      "sink_risk_calibration": 1.0,
+      "retrieval_precision": 0.778,
+      "anomaly_f1": 1.0,
+      "avg_latency_ms": 0.127,
+      "latency_budget_ratio": 0.56,
+      "task_success": 0.926,
+      "full_weight_update_required": false,
+      "explicit_memory_adaptation_visible": true
+    },
+    "adapter": {
+      "mode": "adapter",
+      "replay_exactness": 1.0,
+      "answer_fidelity": 0.926,
+      "compression_ratio": 6.0,
+      "token_reduction_fraction": 0.833,
+      "token_reduction_x": 6.0,
+      "planner_state_accuracy": 1.0,
+      "sink_risk_calibration": 1.0,
+      "retrieval_precision": 0.778,
+      "anomaly_f1": 1.0,
+      "avg_latency_ms": 0.127,
+      "latency_budget_ratio": 0.56,
+      "task_success": 0.926,
+      "full_weight_update_required": true,
+      "explicit_memory_adaptation_visible": true
+    },
+    "sft": {
+      "mode": "sft",
+      "replay_exactness": 1.0,
+      "answer_fidelity": 0.926,
+      "compression_ratio": 6.0,
+      "token_reduction_fraction": 0.833,
+      "token_reduction_x": 6.0,
+      "planner_state_accuracy": 1.0,
+      "sink_risk_calibration": 1.0,
+      "retrieval_precision": 0.778,
+      "anomaly_f1": 1.0,
+      "avg_latency_ms": 0.127,
+      "latency_budget_ratio": 0.56,
+      "task_success": 0.926,
+      "full_weight_update_required": true,
+      "explicit_memory_adaptation_visible": true
+    }
+  },
+  "hypotheses": [
+    {
+      "id": "H1",
+      "name": "Replay and compression fidelity",
+      "status": "pass",
+      "observed": {
+        "replay_exactness": 1.0,
+        "answer_fidelity": 0.926
+      }
+    },
+    {
+      "id": "H2",
+      "name": "Canonical memory cuts serving context",
+      "status": "pass",
+      "observed": {
+        "token_reduction_x": 6.0,
+        "success_regression": 0.334
+      }
+    },
+    {
+      "id": "H3",
+      "name": "Off-orbit detection beats vector-only and heuristic baselines",
+      "status": "kill",
+      "observed": {
+        "f1_gain_points": 0.0
+      }
+    },
+    {
+      "id": "H4",
+      "name": "Planner state improves long-horizon completion",
+      "status": "pass",
+      "observed": {
+        "relative_gain": 2.003
+      }
+    },
+    {
+      "id": "H5",
+      "name": "Hybrid routing beats any single memory style on mixed workloads",
+      "status": "pass",
+      "observed": {
+        "frontier_advantage": true
+      }
+    },
+    {
+      "id": "H6",
+      "name": "Dynamic external memory updates help without full retraining",
+      "status": "pass",
+      "observed": {
+        "full_weight_update_required": false,
+        "explicit_memory_adaptation_visible": true,
+        "adapter_requires_weights": true,
+        "sft_requires_weights": true
+      }
+    }
+  ],
+  "summary": {
+    "passes": 5,
+    "kills": 1
+  }
+}

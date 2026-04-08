@@ -10,6 +10,8 @@
     "run:web": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-web.ps1",
     "seed": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/seed-data.ps1",
     "export:training": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-training-data.ps1",
+    "evals": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-evals.ps1",
+    "prove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prove-or-kill.ps1",
     "verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-all.ps1",
     "smoke:api": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/smoke-api.ps1",
     "dev:web": "npm --workspace orbit-web run dev",

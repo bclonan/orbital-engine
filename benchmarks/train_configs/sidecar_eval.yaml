@@ -1,0 +1,14 @@
+name: "sidecar-eval"
+dataset_ids:
+  - "reference-orbit-sequences"
+  - "real-agent-traces"
+  - "workflow-remediation-traces"
+mode: "sidecar"
+compare_against:
+  - "raw"
+  - "vector"
+  - "graph"
+prompt_template_version: "orbit-sidecar-v1"
+judge_method: "programmatic-metrics"
+artifact_dir: "data/artifacts/experiments"
+

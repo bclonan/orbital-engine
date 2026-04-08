@@ -86,7 +86,10 @@ def build_anomaly_classification_examples(
             {
                 "id": f"normal-{row_spec.row_id}",
                 "task_type": "anomaly_classification",
-                "input": _row_features(row_spec),
+                "input": {
+                    **_row_features(row_spec),
+                    "scored_type": "within_orbit",
+                },
                 "target": {
                     "label": "within_orbit",
                 },
@@ -104,7 +107,10 @@ def build_anomaly_classification_examples(
             {
                 "id": anomaly.id,
                 "task_type": "anomaly_classification",
-                "input": _row_features(scored_spec),
+                "input": {
+                    **_row_features(scored_spec),
+                    "scored_type": predicted_type,
+                },
                 "target": {
                     "label": anomaly.expected_type,
                     "predicted_type": predicted_type,

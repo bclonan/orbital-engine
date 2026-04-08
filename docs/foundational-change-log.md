@@ -57,3 +57,22 @@ This log tracks structural changes to the project foundation as the spec evolves
 - Altered `README.md` and `docs/model-integration-plan.md` to point to the exporter and validation program.
 - Removed nothing.
 - Why: turn the model-integration plan and the validation pack into executable repo capabilities with training-data export paths and explicit success/kill gates.
+
+## 2026-04-08 - Real trace eval path and validation runner
+
+- Added semi-real datasets `data/seed/real-agent-traces.json` and `data/seed/workflow-remediation-traces.json`.
+- Added `packages/ai-core/src/orbit_ai/evaluation.py`.
+- Added `scripts/run-evals.ps1` and the `npm run evals` entrypoint.
+- Added `benchmarks/train_configs/` starter configs for sidecar, adapter, and SFT workflows.
+- Added `tests/test_evaluation.py`.
+- Altered `README.md`, `docs/model-integration-plan.md`, and `docs/validation-program.md` to document the new eval path.
+- Removed nothing.
+- Why: complete the next practical step after the training exporter by making the repo capable of running proxy mode evaluations and checking them against the validation gates on more realistic trace data.
+
+## 2026-04-08 - Prove-or-kill pipeline command
+
+- Added `scripts/prove-or-kill.ps1`.
+- Added the `npm run prove` entrypoint.
+- Altered `README.md` to expose the command.
+- Removed nothing.
+- Why: make the full validation workflow easy to rerun consistently from one command.

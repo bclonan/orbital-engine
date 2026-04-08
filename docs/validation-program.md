@@ -154,6 +154,7 @@ Use the experiment matrix and model integration plan together:
 
 - [Experiment Matrix](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/benchmarks/experiment-matrix.yaml)
 - [Model Integration Plan](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/model-integration-plan.md)
+- [Training Config Templates](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/benchmarks/train_configs/sidecar_eval.yaml)
 
 ## Near-Term Build Priority
 
@@ -163,3 +164,9 @@ The strongest near-term validation path is:
 2. plug in one real trace dataset
 3. run sidecar raw-vs-orbit evaluations
 4. only then move into adapter or fine-tune studies
+
+Current repo commands:
+
+- `npm run seed`
+- `npm run export:training`
+- `npm run evals`

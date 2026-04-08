@@ -5,7 +5,8 @@ description = "Orbit-aware retrieval, anomaly scoring, and benchmark utilities."
 requires-python = ">=3.10"
 dependencies = [
   "orbit-contracts",
-  "orbit-engine"
+  "orbit-engine",
+  "pyyaml>=6.0,<7.0"
 ]
 
 [tool.uv.sources]

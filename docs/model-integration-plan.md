@@ -449,6 +449,12 @@ Suggested files:
 - `adapter_train.yaml`
 - `sft_orbit_features.yaml`
 
+The repo now includes starter config templates here:
+
+- [sidecar_eval.yaml](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/benchmarks/train_configs/sidecar_eval.yaml)
+- [adapter_train.yaml](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/benchmarks/train_configs/adapter_train.yaml)
+- [sft_orbit_features.yaml](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/benchmarks/train_configs/sft_orbit_features.yaml)
+
 ### Add Result Artifacts
 
 Recommended location:

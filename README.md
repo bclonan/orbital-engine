@@ -103,6 +103,10 @@ This starts the API in a separate PowerShell process and then starts the web app
   Import local seed datasets and rebuild runtime artifacts.
 - `npm run export:training`
   Export JSONL bundles for next-state prediction, retrieval reranking, and anomaly classification.
+- `npm run evals`
+  Run proxy evaluations for `raw`, `sidecar`, `adapter`, and `sft` modes against the validation gates.
+- `npm run prove`
+  Run the full prove-or-kill pipeline: seed, export training bundles, generate eval reports, and verify the repo.
 - `npm run run:api`
   Start the FastAPI runtime with reload.
 - `npm run run:web`
@@ -263,6 +267,14 @@ npm run export:training
 
 That writes JSONL bundles and a manifest under `data/artifacts/training/<dataset-id>/`.
 
+To generate evaluation reports from those exports, run:
+
+```powershell
+npm run evals
+```
+
+That writes reports under `data/artifacts/experiments/<dataset-id>/`.
+
 If you want to import through HTTP instead, POST the same payload to `/datasets/import`.
 
 ## Architecture Summary
@@ -297,6 +309,7 @@ If you want the repo-specific falsifiable benchmark gates derived from the valid
 - The adapters are shaped so Postgres, Redis, object storage, and stronger retrieval backends can replace the current local implementations later.
 - The current `vector`, `graph`, and `memory` baselines are local proxy baselines intended for clean scaffolding, not final production-strength benchmark claims.
 - The included benchmark suite is a strong starting point, but broader claims should wait until real agent or workflow traces are added.
+- Semi-real datasets now exist for `real-agent-traces` and `workflow-remediation-traces` to exercise the integration and validation paths locally.
 
 ## Change Tracking
 
