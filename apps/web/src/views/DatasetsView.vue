@@ -37,6 +37,7 @@ onMounted(async () => {
             <th>Prefix</th>
             <th>Terminal Orbit</th>
             <th>Phase</th>
+            <th>Confidence</th>
             <th>Anomaly</th>
           </tr>
         </thead>
@@ -48,6 +49,7 @@ onMounted(async () => {
             <td class="mono">{{ row.prefix.join(", ") || "direct orbit" }}</td>
             <td class="mono">{{ row.terminal_component }}</td>
             <td>{{ row.phase_offset }}</td>
+            <td>{{ row.confidence }}</td>
             <td>{{ row.anomaly_score }}</td>
           </tr>
         </tbody>
@@ -55,4 +57,3 @@ onMounted(async () => {
     </article>
   </section>
 </template>
-

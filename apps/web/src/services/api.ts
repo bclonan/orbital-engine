@@ -7,6 +7,9 @@ export type OverviewSnapshot = {
     field: number;
     row_count: number;
     column_count: number;
+    schema_hash?: string;
+    source_checksum?: string;
+    domain: string;
   };
   orbit_classes: Array<{
     id: string;
@@ -16,6 +19,7 @@ export type OverviewSnapshot = {
     feeder_count: number;
     member_row_ids: string[];
     terminal_type: string;
+    confidence: number;
   }>;
   row_specs: Array<{
     row_id: string;
@@ -27,11 +31,14 @@ export type OverviewSnapshot = {
     anomaly_score: number;
     anomaly_reason: string;
     terminal_component: string;
+    confidence: number;
+    sequence: number[];
   }>;
   reconstruction: {
     prime: number;
     rank: number;
     basis_row_ids: string[];
+    coverage: number;
   };
   recent_runs: Array<{
     id: string;
@@ -42,34 +49,64 @@ export type OverviewSnapshot = {
     artifact_path?: string;
   }>;
   benchmark: {
+    suite_name: string;
     metrics: Array<{
       name: string;
       value: number;
       target?: number;
       status: string;
+      detail: string;
+    }>;
+    scorecards: Array<{
+      family: string;
+      retrieval_precision: number;
+      avg_latency_ms: number;
+      notes: string[];
     }>;
     notes: string[];
   } | null;
+  promotions: Array<{
+    id: string;
+    dataset_id: string;
+    orbit_id?: string;
+    status: string;
+    note: string;
+    approved_by: string;
+    created_at: string;
+    rollback_target?: string;
+  }>;
 };
 
 export type RetrievalComparison = {
-  vector_hits: Array<{
-    row_id: string;
-    label: string;
-    score: number;
-    reason: string;
-    orbit_id: string;
-    phase: number;
-  }>;
-  hybrid_hits: Array<{
-    row_id: string;
-    label: string;
-    score: number;
-    reason: string;
-    orbit_id: string;
-    phase: number;
+  channels: Array<{
+    family: string;
+    latency_ms: number;
+    notes: string[];
+    hits: Array<{
+      row_id: string;
+      label: string;
+      score: number;
+      reason: string;
+      orbit_id: string;
+      phase: number;
+    }>;
   }>;
 };
+
+export type PlannerScoreResponse = {
+  row_id: string;
+  orbit_id: string;
+  sink_risk: number;
+  anomaly_score: number;
+  reasoning: string[];
+  candidates: Array<{
+    next_state: number;
+    score: number;
+    reason: string;
+  }>;
+};
+
+export type PromotionRecord = OverviewSnapshot["promotions"][number];
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000";
 
@@ -95,9 +132,23 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ text, limit }),
     }),
+  planner: (rowId: string) =>
+    request<PlannerScoreResponse>("/planner/score", {
+      method: "POST",
+      body: JSON.stringify({ row_id: rowId }),
+    }),
   benchmarks: () =>
     request<OverviewSnapshot["benchmark"]>("/benchmarks/run", {
       method: "POST",
     }),
+  promotions: () => request<PromotionRecord[]>("/promotions"),
+  promote: (datasetId: string, orbitId: string | null, note: string) =>
+    request<PromotionRecord>("/promotions", {
+      method: "POST",
+      body: JSON.stringify({
+        dataset_id: datasetId,
+        orbit_id: orbitId,
+        note,
+      }),
+    }),
 };
-

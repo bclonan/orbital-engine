@@ -14,11 +14,10 @@ onMounted(async () => {
 <template>
   <section class="page" v-if="snapshot?.benchmark">
     <article class="hero-card">
-      <span class="section-label">Benchmark Dashboard</span>
-      <h2 class="hero-title">Seeded acceptance signals</h2>
+      <span class="section-label">Benchmark Center</span>
+      <h2 class="hero-title">{{ snapshot.benchmark.suite_name }}</h2>
       <p class="page-copy">
-        This harness compares storage compression, exact replay, hybrid retrieval lift, and anomaly
-        coverage on the current dataset snapshot.
+        v2 turns benchmarking into the center of the product, so this view tracks pass or watch thresholds, baseline families, and benchmark notes.
       </p>
     </article>
 
@@ -28,10 +27,32 @@ onMounted(async () => {
         :key="metric.name"
         :title="metric.name"
         :value="metric.value"
-        :detail="`Target ${metric.target ?? 'n/a'} · ${metric.status}`"
+        :detail="metric.detail"
         :tone="metric.status === 'pass' ? 'default' : 'warm'"
       />
     </div>
+
+    <article class="table-card">
+      <span class="table-caption">Baseline Scorecards</span>
+      <table>
+        <thead>
+          <tr>
+            <th>Family</th>
+            <th>Precision</th>
+            <th>Latency ms</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="card in snapshot.benchmark.scorecards" :key="card.family">
+            <td>{{ card.family }}</td>
+            <td>{{ card.retrieval_precision }}</td>
+            <td>{{ card.avg_latency_ms }}</td>
+            <td>{{ card.notes.join(" ") }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
 
     <article class="panel">
       <span class="section-label">Notes</span>

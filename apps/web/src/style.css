@@ -212,6 +212,7 @@ a {
 }
 
 .input-row input,
+.input-row select,
 .input-row button {
   min-height: 48px;
   border-radius: 14px;
@@ -219,7 +220,8 @@ a {
   font: inherit;
 }
 
-.input-row input {
+.input-row input,
+.input-row select {
   flex: 1 1 260px;
   padding: 0 14px;
   background: var(--panel-strong);

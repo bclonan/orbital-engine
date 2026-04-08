@@ -29,10 +29,10 @@ onMounted(async () => {
         <p class="page-copy mono">{{ orbit.nodes.join(" -> ") }}</p>
         <p class="page-copy">
           Members: {{ orbit.member_row_ids.join(", ") }}<br />
-          Feeders: {{ orbit.feeder_count }}
+          Feeders: {{ orbit.feeder_count }}<br />
+          Confidence: {{ orbit.confidence }}
         </p>
       </article>
     </div>
   </section>
 </template>
-

@@ -6,7 +6,10 @@
     "version": "2026.04.08",
     "field": 19,
     "row_count": 12,
-    "column_count": 24
+    "column_count": 24,
+    "schema_hash": "orbit-seq-v2",
+    "source_checksum": "synthetic-from-spec-v2",
+    "domain": "agent-workflow-traces"
   },
   "rows": [
     {
@@ -100,6 +103,25 @@
       "sequence": [18, 7, 2, 3, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
       "expected_type": "unexpected_sink"
     }
+  ],
+  "planner_tasks": [
+    {
+      "id": "plan-01",
+      "row_id": "row-01",
+      "expected_next_state": 7,
+      "expected_sink_risk_max": 0.4
+    },
+    {
+      "id": "plan-02",
+      "row_id": "row-06",
+      "expected_next_state": 15,
+      "expected_sink_risk_max": 0.7
+    },
+    {
+      "id": "plan-03",
+      "row_id": "row-09",
+      "expected_next_state": 0,
+      "expected_sink_risk_max": 1.0
+    }
   ]
 }
-

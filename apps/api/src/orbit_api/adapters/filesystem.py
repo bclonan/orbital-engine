@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
-from orbit_contracts import DatasetPayload, OverviewSnapshot, RunReceipt
+from orbit_contracts import DatasetPayload, OverviewSnapshot, PromotionRecord, PromotionRequest, RunReceipt
 
-from orbit_api.domain.ports import ArtifactStore, DatasetRepository
+from orbit_api.domain.ports import ArtifactStore, DatasetRepository, PromotionRepository
 
 
 class JsonDatasetRepository(DatasetRepository):
@@ -42,3 +44,34 @@ class JsonArtifactStore(ArtifactStore):
         path = self.base_path / artifact_name
         return json.loads(path.read_text(encoding="utf-8"))
 
+
+class JsonPromotionRepository(PromotionRepository):
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.path.exists():
+            self.path.write_text("[]", encoding="utf-8")
+
+    def list(self, dataset_id: str | None = None) -> list[PromotionRecord]:
+        entries = json.loads(self.path.read_text(encoding="utf-8"))
+        records = [PromotionRecord.model_validate(entry) for entry in entries]
+        records.sort(key=lambda item: item.created_at, reverse=True)
+        if dataset_id is None:
+            return records
+        return [record for record in records if record.dataset_id == dataset_id]
+
+    def create(self, request: PromotionRequest, rollback_target: str | None = None) -> PromotionRecord:
+        record = PromotionRecord(
+            id=f"promotion-{uuid4().hex[:10]}",
+            dataset_id=request.dataset_id,
+            orbit_id=request.orbit_id,
+            status="approved",
+            note=request.note,
+            approved_by=request.approved_by,
+            created_at=datetime.now(timezone.utc),
+            rollback_target=rollback_target,
+        )
+        current = json.loads(self.path.read_text(encoding="utf-8"))
+        current.append(record.model_dump(mode="json"))
+        self.path.write_text(json.dumps(current, indent=2), encoding="utf-8")
+        return record

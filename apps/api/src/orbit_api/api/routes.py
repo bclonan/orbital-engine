@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
 
-from orbit_contracts import DatasetPayload, RetrievalQuery
+from orbit_contracts import DatasetPayload, PlannerScoreRequest, PromotionRequest, RetrievalQuery
 
 from orbit_api.main import runtime
 
@@ -63,7 +63,24 @@ def run_benchmarks(dataset_id: str = DEFAULT_DATASET):
     return runtime.benchmark(dataset_id)
 
 
+@router.post("/planner/score")
+def planner_score(request: PlannerScoreRequest, dataset_id: str = DEFAULT_DATASET):
+    try:
+        return runtime.planner_score(dataset_id, request)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/promotions")
+def list_promotions(dataset_id: str | None = DEFAULT_DATASET):
+    return runtime.list_promotions(dataset_id)
+
+
+@router.post("/promotions")
+def promote(request: PromotionRequest):
+    return runtime.promote(request)
+
+
 @router.get("/runs/{artifact_name}/artifacts")
 def get_artifact(artifact_name: str):
     return runtime.artifact(artifact_name)
-

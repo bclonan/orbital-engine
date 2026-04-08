@@ -31,6 +31,17 @@ def orbit_id_from_cycle(terminal_type: TerminalType, cycle: list[int]) -> str:
     return f"orbit-c{len(cycle)}-{'-'.join(str(value) for value in cycle)}"
 
 
+def estimate_confidence(sequence: list[int], start_index: int, cycle: list[int]) -> float:
+    cycle_length = max(1, len(cycle))
+    suffix_length = len(sequence) - start_index
+    repetitions = suffix_length / cycle_length if cycle_length else 1.0
+    repetition_score = min(1.0, repetitions / 3.0)
+    prefix_penalty = min(0.2, start_index / max(len(sequence), 1))
+    sink_bonus = 0.08 if len(cycle) == 1 else 0.0
+    confidence = 0.56 + (0.34 * repetition_score) + sink_bonus - prefix_penalty
+    return round(max(0.05, min(confidence, 0.99)), 3)
+
+
 def extract_row_spec(row: SequenceRow) -> RowSpec:
     prefix, cycle, terminal_type, start_index = analyze_sequence(row.sequence)
     canonical_cycle = rotate_to_canonical(cycle)
@@ -38,6 +49,7 @@ def extract_row_spec(row: SequenceRow) -> RowSpec:
     current_value = cycle[row_cycle_index]
     phase_offset = canonical_cycle.index(current_value)
     orbit_id = orbit_id_from_cycle(terminal_type, canonical_cycle)
+    confidence = estimate_confidence(row.sequence, start_index, cycle)
     return RowSpec(
         row_id=row.id,
         label=row.label,
@@ -48,6 +60,7 @@ def extract_row_spec(row: SequenceRow) -> RowSpec:
         cycle=canonical_cycle,
         phase_offset=phase_offset,
         convergence_length=len(prefix),
+        confidence=confidence,
     )
 
 
@@ -73,7 +86,7 @@ def build_orbit_index(rows: list[SequenceRow]) -> tuple[list[OrbitClass], list[R
                 member_row_ids=[member.row_id for member in members],
                 period=len(sample.cycle),
                 feeder_count=feeder_count,
+                confidence=round(sum(member.confidence for member in members) / len(members), 3),
             )
         )
     return orbit_classes, row_specs
-

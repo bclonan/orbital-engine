@@ -1,6 +1,6 @@
 # Orbit-AI Engine
 
-Orbit-AI Engine is a clean-room implementation of the provided project spec: a compact orbit-native runtime that converts repeating sequence or matrix structure into canonical orbit classes, exact modular reconstruction contracts, hybrid retrieval, anomaly scoring, and an operator-facing Vue app.
+Orbit-AI Engine is a clean-room implementation of the provided project specs: a compact orbit-native runtime that converts repeating sequence or matrix structure into canonical orbit classes, exact modular reconstruction contracts, hybrid retrieval, anomaly scoring, planner-state scoring, promotion governance, and an operator-facing Vue app.
 
 The seed dataset included here is a synthetic reference built from the supplied diagrams because the original raw matrix was not bundled with the request. The engine itself is generic and can ingest replacement datasets through the API.
 
@@ -22,6 +22,7 @@ The seed dataset included here is a synthetic reference built from the supplied 
 - `data/seed`: seeded datasets and benchmark scenarios.
 - `notebooks`: exploratory notebooks for orbit extraction and reconstruction.
 - `docs/adr`: lightweight architecture decisions.
+- `docs/foundational-change-log.md`: structural changes, removals, and rationale across spec revisions.
 
 ## Quick Start
 
@@ -57,7 +58,10 @@ npm run dev
 - `GET /orbits`
 - `GET /rows/{id}`
 - `POST /retrieval/query`
+- `POST /planner/score`
 - `POST /benchmarks/run`
+- `GET /promotions`
+- `POST /promotions`
 - `GET /runs/{artifact}/artifacts`
 
 ## Validation
@@ -69,5 +73,6 @@ npm run build:web
 
 ## Notes
 
-- The included benchmark suite measures compression ratio, reconstruction accuracy, hybrid retrieval lift, and anomaly detection rate.
+- The current benchmark suite is OrbitBench-oriented and reports replay exactness, compression ratio, token reduction, hybrid retrieval win rate, anomaly detection F1, planner-state accuracy, and latency budget ratio.
 - Storage is intentionally adapter-friendly. The current implementation uses JSON-backed repositories, but the ports are shaped for a database-backed upgrade path.
+- The current vector, graph, and memory baselines are local proxy implementations for clean benchmarking scaffolding. Replace them with stronger external baselines as real evaluation work expands.

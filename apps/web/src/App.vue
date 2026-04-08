@@ -7,8 +7,10 @@ const navItems = [
   { label: "Overview", to: "/" },
   { label: "Datasets", to: "/datasets" },
   { label: "Orbits", to: "/orbits" },
+  { label: "Planner", to: "/planner" },
   { label: "Retrieval Lab", to: "/retrieval" },
   { label: "Benchmarks", to: "/benchmarks" },
+  { label: "Governance", to: "/governance" },
 ];
 </script>
 
@@ -46,4 +48,3 @@ const navItems = [
     </main>
   </div>
 </template>
-

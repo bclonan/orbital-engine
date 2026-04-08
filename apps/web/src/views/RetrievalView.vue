@@ -20,9 +20,9 @@ runQuery();
   <section class="page">
     <article class="hero-card">
       <span class="section-label">AI Retrieval Lab</span>
-      <h2 class="hero-title">Vector-only vs orbit-aware retrieval</h2>
+      <h2 class="hero-title">Baseline families side by side</h2>
       <p class="page-copy">
-        Structural bonuses reward period, sink class, explicit orbit hints, and phase alignment.
+        The lab now compares vector, graph, memory, and hybrid retrieval channels through one shared benchmark contract.
       </p>
       <div class="input-row">
         <input v-model="query" placeholder="Try: find 3 cycle rows" />
@@ -30,9 +30,11 @@ runQuery();
       </div>
     </article>
 
-    <div class="split" v-if="result">
-      <article class="table-card">
-        <span class="table-caption">Vector Only</span>
+    <div class="orbit-grid" v-if="result">
+      <article class="table-card" v-for="channel in result.channels" :key="channel.family">
+        <span class="table-caption">{{ channel.family }}</span>
+        <p class="table-note">Latency {{ channel.latency_ms }} ms</p>
+        <p class="table-note" v-for="note in channel.notes" :key="note">{{ note }}</p>
         <table>
           <thead>
             <tr>
@@ -42,27 +44,7 @@ runQuery();
             </tr>
           </thead>
           <tbody>
-            <tr v-for="hit in result.vector_hits" :key="hit.row_id">
-              <td>{{ hit.label }}</td>
-              <td>{{ hit.score }}</td>
-              <td>{{ hit.reason }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </article>
-
-      <article class="table-card">
-        <span class="table-caption">Hybrid Orbit Retrieval</span>
-        <table>
-          <thead>
-            <tr>
-              <th>Row</th>
-              <th>Score</th>
-              <th>Reason</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="hit in result.hybrid_hits" :key="hit.row_id">
+            <tr v-for="hit in channel.hits" :key="`${channel.family}-${hit.row_id}`">
               <td>{{ hit.label }}</td>
               <td>{{ hit.score }}</td>
               <td>{{ hit.reason }}</td>
@@ -73,4 +55,3 @@ runQuery();
     </div>
   </section>
 </template>
-

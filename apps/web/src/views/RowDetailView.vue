@@ -43,10 +43,15 @@ const row = computed(() =>
         <h3>Execution metadata</h3>
         <p class="page-copy">Phase offset: {{ row.phase_offset }}</p>
         <p class="page-copy">Convergence length: {{ row.convergence_length }}</p>
+        <p class="page-copy">Confidence: {{ row.confidence }}</p>
         <p class="page-copy">Anomaly score: {{ row.anomaly_score }}</p>
         <p class="page-copy">Reason: {{ row.anomaly_reason }}</p>
       </article>
     </div>
+
+    <article class="panel">
+      <span class="section-label">Raw Sequence</span>
+      <p class="mono">{{ row.sequence.join(" -> ") }}</p>
+    </article>
   </section>
 </template>
-

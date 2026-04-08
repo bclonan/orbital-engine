@@ -14,6 +14,10 @@ onMounted(async () => {
 const compressionMetric = computed(() =>
   snapshot.value?.benchmark?.metrics.find((metric) => metric.name === "compression_ratio"),
 );
+
+const replayMetric = computed(() =>
+  snapshot.value?.benchmark?.metrics.find((metric) => metric.name === "replay_exactness"),
+);
 </script>
 
 <template>
@@ -44,6 +48,12 @@ const compressionMetric = computed(() =>
           detail="Canonical orbit storage versus raw row surface."
           tone="warm"
         />
+        <MetricCard
+          title="Replay Exactness"
+          :value="replayMetric?.value ?? 'n/a'"
+          detail="Benchmark-first replay guarantee for structured traces."
+          tone="warm"
+        />
       </div>
     </article>
 
@@ -56,7 +66,8 @@ const compressionMetric = computed(() =>
             <OrbitBadge :label="`period ${orbit.period}`" :accent="orbit.terminal_type === 'sink' ? 'sink' : 'cycle'" />
             <strong class="metric-value">{{ orbit.nodes.join(" -> ") }}</strong>
             <p class="metric-detail">
-              {{ orbit.member_row_ids.length }} rows, {{ orbit.feeder_count }} feeder templates
+              {{ orbit.member_row_ids.length }} rows, {{ orbit.feeder_count }} feeder templates, confidence
+              {{ orbit.confidence }}
             </p>
           </article>
         </div>
@@ -74,6 +85,21 @@ const compressionMetric = computed(() =>
         </div>
       </article>
     </div>
+
+    <article class="panel">
+      <span class="section-label">Governance</span>
+      <h3 class="section-title">Latest promotions</h3>
+      <div class="row-grid">
+        <article class="metric-card" v-for="promotion in snapshot.promotions.slice(0, 3)" :key="promotion.id">
+          <span class="metric-title">{{ promotion.status }}</span>
+          <strong class="metric-value">{{ promotion.orbit_id ?? "dataset scope" }}</strong>
+          <p class="metric-detail">{{ promotion.note }}</p>
+        </article>
+        <article class="metric-card" v-if="snapshot.promotions.length === 0">
+          <span class="metric-title">No promotions yet</span>
+          <p class="metric-detail">Use the governance view to approve a graph family or dataset configuration.</p>
+        </article>
+      </div>
+    </article>
   </section>
 </template>
-

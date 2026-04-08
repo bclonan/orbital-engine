@@ -18,6 +18,7 @@ def build_reconstruction_contract(rows: list[SequenceRow], prime: int = 19) -> R
         checksum = sha256(",".join(str(value) for value in rebuilt).encode("utf-8")).hexdigest()
         checksums[row.id] = checksum
         coefficient_map[row.id] = coefficient_vector
+    coverage = round(len(coefficient_map) / len(rows), 3) if rows else 1.0
     return ReconstructionContract(
         prime=prime,
         rank=len(basis_rows),
@@ -25,5 +26,5 @@ def build_reconstruction_contract(rows: list[SequenceRow], prime: int = 19) -> R
         basis_rows=basis_rows,
         coefficients=coefficient_map,
         checksums=checksums,
+        coverage=coverage,
     )
-

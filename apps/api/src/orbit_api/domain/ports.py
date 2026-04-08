@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from orbit_contracts import DatasetPayload, OverviewSnapshot, RunReceipt
+from orbit_contracts import DatasetPayload, OverviewSnapshot, PromotionRecord, PromotionRequest, RunReceipt
 
 
 class DatasetRepository(Protocol):
@@ -23,3 +23,10 @@ class ArtifactStore(Protocol):
     def read(self, artifact_name: str) -> dict:
         ...
 
+
+class PromotionRepository(Protocol):
+    def list(self, dataset_id: str | None = None) -> list[PromotionRecord]:
+        ...
+
+    def create(self, request: PromotionRequest, rollback_target: str | None = None) -> PromotionRecord:
+        ...
