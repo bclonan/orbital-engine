@@ -4,8 +4,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from orbit_ai import compare_retrieval, run_benchmark, score_plan, score_row_spec
+from orbit_ai import backtest_prices, compare_retrieval, run_benchmark, score_plan, score_row_spec
 from orbit_contracts import (
+    BacktestRequest,
+    BacktestResponse,
     BacktestRun,
     BacktestRunRequest,
     DatasetPayload,
@@ -18,9 +20,11 @@ from orbit_contracts import (
     MarketUniverseItem,
     MemoryExtractRequest,
     MemoryExtractResult,
+    OrbitizedMarketResponse,
     OverviewSnapshot,
     PlannerScoreRequest,
     PlannerScoreResponse,
+    PriceSeriesRequest,
     PromotionRecord,
     PromotionRequest,
     RiskState,
@@ -31,7 +35,7 @@ from orbit_contracts import (
     SignalScore,
     SignalScoreRequest,
 )
-from orbit_engine import build_orbit_index, build_reconstruction_contract
+from orbit_engine import build_orbit_index, build_reconstruction_contract, orbitize_prices
 from orbit_engine.extractor import extract_row_spec
 
 from orbit_api.domain.ports import ArtifactStore, DatasetRepository, PromotionRepository
@@ -177,6 +181,22 @@ class OrbitRuntime:
             latest_backtest=backtest,
             risk=risk,
             benchmark=snapshot.benchmark,
+        )
+
+    def orbitize_market_series(self, request: PriceSeriesRequest) -> OrbitizedMarketResponse:
+        return orbitize_prices(
+            request.symbol,
+            request.prices,
+            max_cycle_len=request.max_cycle_len,
+            bucket_edges=request.bucket_edges,
+        )
+
+    def backtest_market_series(self, request: BacktestRequest) -> BacktestResponse:
+        return backtest_prices(
+            request.symbol,
+            request.prices,
+            lookback=request.lookback,
+            max_cycle_len=request.max_cycle_len,
         )
 
     def ingest_job(self, request: IngestJobRequest) -> IngestJobResult:

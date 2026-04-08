@@ -9,6 +9,8 @@
     "run:api": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api.ps1",
     "run:web": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-web.ps1",
     "seed": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/seed-data.ps1",
+    "demo:market": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-demo-market-pipeline.ps1",
+    "bench:market-demo": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-market-demo-benchmark.ps1",
     "export:training": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-training-data.ps1",
     "evals": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-evals.ps1",
     "prove": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/prove-or-kill.ps1",

@@ -32,6 +32,20 @@ class DatasetMetadata(BaseModel):
     domain: str = "structured-traces"
 
 
+class OrbitExtractionRequest(BaseModel):
+    sequence: list[int | str] = Field(..., min_length=3)
+    max_cycle_len: int = 16
+
+
+class OrbitExtractionResponse(BaseModel):
+    prefix: list[int | str]
+    cycle: list[int | str]
+    cycle_length: int
+    tail_start: int
+    repetitions: int
+    anomaly_score: float
+
+
 class MarketBar(BaseModel):
     timestamp: str
     symbol: str
@@ -86,6 +100,22 @@ class FeatureBackfillResult(BaseModel):
     features_generated: int
     horizons: list[str]
     detail: str
+
+
+class PriceSeriesRequest(BaseModel):
+    symbol: str = "DEMO"
+    prices: list[float] = Field(..., min_length=6)
+    max_cycle_len: int = 16
+    bucket_edges: list[float] = Field(default_factory=lambda: [-0.03, -0.01, -0.002, 0.002, 0.01, 0.03])
+
+
+class OrbitizedMarketResponse(BaseModel):
+    symbol: str
+    states: list[int]
+    extraction: OrbitExtractionResponse
+    next_state_forecast: int
+    next_return_band: str
+    regime_label: str
 
 
 class MemoryExtractRequest(BaseModel):
@@ -272,6 +302,37 @@ class BacktestRunRequest(BaseModel):
     symbols: list[str]
     fee_bps: float = 5.0
     slippage_bps: float = 3.0
+
+
+class BacktestRequest(BaseModel):
+    symbol: str = "DEMO"
+    prices: list[float] = Field(..., min_length=20)
+    lookback: int = 18
+    max_cycle_len: int = 16
+
+
+class ModelScore(BaseModel):
+    model: str
+    accuracy: float
+    coverage: float = 1.0
+    notes: str | None = None
+
+
+class BacktestResponse(BaseModel):
+    symbol: str
+    n_predictions: int
+    scores: list[ModelScore]
+    best_model: str
+    details: dict[str, dict[str, float]]
+
+
+class BenchmarkSummary(BaseModel):
+    dataset: str
+    total_series: int
+    horizon: int
+    models: list[ModelScore]
+    winner: str
+    winner_share: float
 
 
 class BacktestRun(BaseModel):

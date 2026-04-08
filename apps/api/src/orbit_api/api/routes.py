@@ -3,12 +3,14 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 
 from orbit_contracts import (
+    BacktestRequest,
     BacktestRunRequest,
     DatasetPayload,
     FeatureBackfillRequest,
     IngestJobRequest,
     MemoryExtractRequest,
     PlannerScoreRequest,
+    PriceSeriesRequest,
     PromotionRequest,
     RetrievalQuery,
     SignalScoreRequest,
@@ -33,6 +35,16 @@ def overview(dataset_id: str = DEFAULT_DATASET):
 @router.get("/markets/overview")
 def market_overview(dataset_id: str = "market-regime-traces"):
     return runtime.market_overview(dataset_id)
+
+
+@router.post("/markets/orbitize")
+def orbitize_market_series(request: PriceSeriesRequest):
+    return runtime.orbitize_market_series(request)
+
+
+@router.post("/markets/backtest")
+def backtest_market_series(request: BacktestRequest):
+    return runtime.backtest_market_series(request)
 
 
 @router.get("/datasets")

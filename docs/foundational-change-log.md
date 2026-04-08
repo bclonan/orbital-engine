@@ -87,3 +87,15 @@ This log tracks structural changes to the project foundation as the spec evolves
 - Altered `README.md` and `docs/validation-program.md` to include the markets profile.
 - Removed nothing.
 - Why: complete the attached markets execution and validation blueprints in repo-native form with runnable APIs, seeded data, operator surfaces, and blueprint documentation.
+
+## 2026-04-08 - Attached markets runtime demo integration
+
+- Added `data/demo/demo_market_dataset.json`, `data/demo/market_prices.csv`, `data/demo/demo_pipeline_output.txt`, and `data/demo/demo_benchmark_summary.json`.
+- Added reusable market-series orbitization and demo benchmark modules in `packages/orbit-engine/src/orbit_engine/market.py`, `packages/ai-core/src/orbit_ai/market_benchmarks.py`, and `packages/ai-core/src/orbit_ai/market_demo.py`.
+- Extended shared contracts with direct sequence extraction, price-series orbitization, and demo backtest response models.
+- Added `POST /markets/orbitize` and `POST /markets/backtest`.
+- Added `scripts/run_demo_market_pipeline.py`, `scripts/run_market_demo_benchmark.py`, and the `npm run demo:market` and `npm run bench:market-demo` entrypoints.
+- Added regression coverage in `tests/test_market_runtime.py` and expanded API coverage in `tests/test_api.py`.
+- Added `docs/markets-demo-runtime.md` and updated `README.md`.
+- Removed nothing.
+- Why: integrate the attached runtime zip and demo artifacts as a reproducible, adapter-friendly demo path without replacing the broader platform architecture already in place.

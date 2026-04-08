@@ -1,9 +1,21 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from orbit_api.main import app
 
 
 client = TestClient(app)
+
+
+def load_demo_prices(symbol: str = "ORB8") -> list[float]:
+    path = Path(__file__).resolve().parents[1] / "data" / "demo" / "market_prices.csv"
+    prices: list[float] = []
+    for line in path.read_text(encoding="utf-8").splitlines()[1:]:
+        row_symbol, _, price = line.split(",")
+        if row_symbol == symbol:
+            prices.append(float(price))
+    return prices
 
 
 def test_overview_endpoint_works():
@@ -73,3 +85,19 @@ def test_markets_signal_and_backtest_endpoints_work():
     )
     assert backtest.status_code == 200
     assert backtest.json()["status"] == "completed"
+
+
+def test_direct_market_orbitize_and_backtest_endpoints_work():
+    prices = load_demo_prices()
+
+    orbitize = client.post("/markets/orbitize", json={"symbol": "ORB8", "prices": prices})
+    assert orbitize.status_code == 200
+    orbitized = orbitize.json()
+    assert orbitized["next_state_forecast"] == 4
+    assert orbitized["regime_label"] == "structured_orbit"
+
+    backtest = client.post("/markets/backtest", json={"symbol": "ORB8", "prices": prices, "lookback": 18})
+    assert backtest.status_code == 200
+    payload = backtest.json()
+    assert payload["best_model"] == "motif_knn"
+    assert len(payload["scores"]) == 4

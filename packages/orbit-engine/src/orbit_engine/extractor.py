@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from typing import Any, Sequence
 
 from orbit_contracts import OrbitClass, RowSpec, SequenceRow, TerminalType
 
@@ -8,6 +9,72 @@ from orbit_contracts import OrbitClass, RowSpec, SequenceRow, TerminalType
 def rotate_to_canonical(cycle: list[int]) -> list[int]:
     rotations = [cycle[index:] + cycle[:index] for index in range(len(cycle))]
     return min(rotations)
+
+
+def _count_repetitions(sequence: Sequence[Any], start: int, cycle: Sequence[Any]) -> tuple[int, int]:
+    if not cycle:
+        return 0, 0
+    matches = 0
+    index = start
+    cycle_length = len(cycle)
+    while index < len(sequence):
+        expected = cycle[(index - start) % cycle_length]
+        if sequence[index] != expected:
+            break
+        matches += 1
+        index += 1
+    return matches // cycle_length, matches
+
+
+def extract_orbit(sequence: Sequence[Any], max_cycle_len: int = 16) -> dict[str, Any]:
+    sequence = list(sequence)
+    sequence_length = len(sequence)
+    if sequence_length < 3:
+        raise ValueError("sequence must have length >= 3")
+
+    best: dict[str, Any] | None = None
+    best_score = (-1, -1, sequence_length)
+    for start in range(sequence_length - 2):
+        longest_candidate = min(max_cycle_len, max(1, (sequence_length - start) // 2))
+        for cycle_length in range(1, longest_candidate + 1):
+            cycle = sequence[start : start + cycle_length]
+            repetitions, matched = _count_repetitions(sequence, start, cycle)
+            if repetitions < 2:
+                continue
+            score = (repetitions, matched, -start)
+            if score <= best_score:
+                continue
+            best_score = score
+            best = {
+                "prefix": sequence[:start],
+                "cycle": cycle,
+                "cycle_length": len(cycle),
+                "tail_start": start,
+                "repetitions": repetitions,
+                "matched": matched,
+            }
+
+    if best is None:
+        return {
+            "prefix": sequence,
+            "cycle": [sequence[-1]],
+            "cycle_length": 1,
+            "tail_start": sequence_length - 1,
+            "repetitions": 1,
+            "anomaly_score": 1.0,
+        }
+
+    matched_end = best["tail_start"] + best["matched"]
+    mismatches = max(0, sequence_length - matched_end)
+    anomaly_score = mismatches / max(1, sequence_length - best["tail_start"])
+    return {
+        "prefix": best["prefix"],
+        "cycle": best["cycle"],
+        "cycle_length": best["cycle_length"],
+        "tail_start": best["tail_start"],
+        "repetitions": best["repetitions"],
+        "anomaly_score": anomaly_score,
+    }
 
 
 def analyze_sequence(sequence: list[int]) -> tuple[list[int], list[int], TerminalType, int]:

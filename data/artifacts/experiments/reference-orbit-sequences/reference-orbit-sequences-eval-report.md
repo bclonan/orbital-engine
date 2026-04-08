@@ -18,7 +18,7 @@
 - `retrieval_precision`: 0.444
 - `anomaly_f1`: 1.0
 - `avg_latency_ms`: 0.166
-- `latency_budget_ratio`: 1.307
+- `latency_budget_ratio`: 1.081
 - `task_success`: 0.592
 - `full_weight_update_required`: False
 - `explicit_memory_adaptation_visible`: False
@@ -36,7 +36,7 @@
 - `retrieval_precision`: 0.778
 - `anomaly_f1`: 1.0
 - `avg_latency_ms`: 0.244
-- `latency_budget_ratio`: 1.307
+- `latency_budget_ratio`: 1.081
 - `task_success`: 0.926
 - `full_weight_update_required`: False
 - `explicit_memory_adaptation_visible`: True
@@ -54,7 +54,7 @@
 - `retrieval_precision`: 0.778
 - `anomaly_f1`: 1.0
 - `avg_latency_ms`: 0.244
-- `latency_budget_ratio`: 1.307
+- `latency_budget_ratio`: 1.081
 - `task_success`: 0.926
 - `full_weight_update_required`: True
 - `explicit_memory_adaptation_visible`: True
@@ -72,7 +72,7 @@
 - `retrieval_precision`: 0.778
 - `anomaly_f1`: 1.0
 - `avg_latency_ms`: 0.244
-- `latency_budget_ratio`: 1.307
+- `latency_budget_ratio`: 1.081
 - `task_success`: 0.926
 - `full_weight_update_required`: True
 - `explicit_memory_adaptation_visible`: True

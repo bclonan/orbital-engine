@@ -101,6 +101,10 @@ This starts the API in a separate PowerShell process and then starts the web app
   Install Python and web dependencies.
 - `npm run seed`
   Import local seed datasets and rebuild runtime artifacts.
+- `npm run demo:market`
+  Reproduce the attached demo pipeline output for raw sequence extraction and price-series orbitization.
+- `npm run bench:market-demo`
+  Reproduce the attached demo benchmark summary for the demo market dataset.
 - `npm run export:training`
   Export JSONL bundles for next-state prediction, retrieval reranking, and anomaly classification.
 - `npm run evals`
@@ -228,6 +232,9 @@ Use the Governance page to:
 
 - `GET /health`
 - `GET /overview`
+- `GET /markets/overview`
+- `POST /markets/orbitize`
+- `POST /markets/backtest`
 - `GET /datasets`
 - `GET /datasets/{dataset_id}`
 - `POST /datasets/import`
@@ -317,9 +324,14 @@ For the markets-specific execution, backlog, and benchmark blueprints, read:
 - The included benchmark suite is a strong starting point, but broader claims should wait until real agent or workflow traces are added.
 - Semi-real datasets now exist for `real-agent-traces` and `workflow-remediation-traces` to exercise the integration and validation paths locally.
 - A markets profile dataset now exists at `market-regime-traces` and drives the new markets workbench, signal, backtest, and risk surfaces.
+- A demo runtime profile now exists under `data/demo` and reproduces the attached market runtime benchmark and pipeline outputs for regression testing.
 
 ## Change Tracking
 
 Foundational architectural changes are recorded here:
 
 [Foundational Change Log](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/foundational-change-log.md)
+
+For the attached runtime-zip-compatible demo flow, read:
+
+[Markets Demo Runtime](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/markets-demo-runtime.md)

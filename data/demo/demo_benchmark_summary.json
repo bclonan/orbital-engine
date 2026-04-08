@@ -1,0 +1,29 @@
+{
+  "dataset": "demo_market_dataset",
+  "total_series": 5,
+  "horizon": 1,
+  "models": [
+    {
+      "model": "motif_knn",
+      "accuracy": 0.7944,
+      "coverage": 1.0
+    },
+    {
+      "model": "orbit",
+      "accuracy": 0.7579,
+      "coverage": 1.0
+    },
+    {
+      "model": "majority_window",
+      "accuracy": 0.4325,
+      "coverage": 1.0
+    },
+    {
+      "model": "last_state",
+      "accuracy": 0.2056,
+      "coverage": 1.0
+    }
+  ],
+  "winner": "motif_knn",
+  "winner_share": 0.6
+}

@@ -472,6 +472,6 @@ That is not a weakness in the design. It is part of using the system honestly.
 
 ## Where To Read Next
 
-- [Architecture](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/architecture.md)
-- [Foundational Change Log](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/foundational-change-log.md)
-- [README](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/README.md)
+- [Architecture](/docs/architecture.md)
+- [Foundational Change Log](/docs/foundational-change-log.md)
+- [README](/README.md)

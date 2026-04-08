@@ -1,0 +1,5 @@
+=== sequence extraction demo ===
+{'prefix': [], 'cycle': [2, 3, 5, 8, 13, 4, 7, 11], 'cycle_length': 8, 'tail_start': 0, 'repetitions': 2, 'anomaly_score': 0.0}
+
+=== market orbitize demo ===
+{'symbol': 'ORB8', 'states': [1, 2, 4, 5, 6, 4, 5, 3, 4, 5, 4, 5, 6, 4, 5, 3, 4, 5, 4, 5, 6, 4, 5, 3, 4, 5, 4, 5, 6, 4, 5, 3, 4, 5, 4, 5, 6, 4, 5, 3, 4, 5, 4, 5, 6, 4, 5, 3, 4, 5, 4, 5, 6, 4, 5, 3, 4, 5, 4, 5, 6, 4, 5, 3, 4, 5], 'extraction': {'prefix': [1, 2], 'cycle': [4, 5, 6, 4, 5, 3, 4, 5], 'cycle_length': 8, 'tail_start': 2, 'repetitions': 8, 'anomaly_score': 0.0}, 'next_state_forecast': 4, 'next_return_band': 'soft_up', 'regime_label': 'structured_orbit'}
