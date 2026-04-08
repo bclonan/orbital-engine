@@ -23,3 +23,37 @@ This log tracks structural changes to the project foundation as the spec evolves
 - Added planner tasks and richer dataset metadata to the seed data.
 - Removed no existing public endpoints.
 - Why: align the implementation with the v2 spec's benchmark-first positioning, hybrid memory framing, and governance requirements without introducing hidden side systems.
+
+## 2026-04-08 - Operator scripts and architecture runbook
+
+- Added bootstrap, run, seed, verify, and smoke-test PowerShell scripts under `scripts/`.
+- Added top-level npm aliases for those scripts.
+- Added a dedicated architecture runbook in `docs/architecture.md`.
+- Altered `README.md` from a short setup note into a fuller operator guide with run instructions and workflow documentation.
+- Removed nothing.
+- Why: make the project easier to run, validate, and understand without requiring users to infer the operating model from the codebase.
+
+## 2026-04-08 - Expert usage guide
+
+- Added `docs/expert-guide.md`.
+- Altered `README.md` to link directly to the expert guide.
+- Removed nothing.
+- Why: provide a high-signal explanation of what the system is actually doing, how it fits into AI workflows, and how an expert should extend or operationalize it.
+
+## 2026-04-08 - Model integration and training benchmark plan
+
+- Added `docs/model-integration-plan.md`.
+- Added `benchmarks/experiment-matrix.yaml`.
+- Altered `README.md` to link to the model integration plan.
+- Removed nothing.
+- Why: define a concrete path to test Orbit-AI with sidecar inference, adapter tuning, supervised fine-tuning, and benchmark-driven validation before making stronger claims.
+
+## 2026-04-08 - Training export and validation-pack integration
+
+- Added `packages/ai-core/src/orbit_ai/training_export.py`.
+- Added `scripts/export-training-data.ps1` and the `npm run export:training` entrypoint.
+- Added `tests/test_training_export.py`.
+- Added `docs/validation-program.md` and `benchmarks/validation-gates.yaml`.
+- Altered `README.md` and `docs/model-integration-plan.md` to point to the exporter and validation program.
+- Removed nothing.
+- Why: turn the model-integration plan and the validation pack into executable repo capabilities with training-data export paths and explicit success/kill gates.

@@ -1,0 +1,19 @@
+{
+  "dataset_id": "reference-orbit-sequences",
+  "dataset_version": "2026.04.08",
+  "output_dir": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\reference-orbit-sequences",
+  "files": {
+    "next_state_prediction": {
+      "path": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\reference-orbit-sequences\\next_state_prediction.jsonl",
+      "count": 3
+    },
+    "retrieval_rerank": {
+      "path": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\reference-orbit-sequences\\retrieval_rerank.jsonl",
+      "count": 3
+    },
+    "anomaly_classification": {
+      "path": "C:\\Users\\bradl\\OneDrive\\Documents\\GitHub\\orbital-engine\\data\\artifacts\\training\\reference-orbit-sequences\\anomaly_classification.jsonl",
+      "count": 14
+    }
+  }
+}

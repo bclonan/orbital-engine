@@ -1,0 +1,63 @@
+version: "0.1"
+intent: "Falsifiable validation gates derived from the validation pack."
+
+hypotheses:
+  - id: "H1"
+    name: "Replay and compression fidelity"
+    benchmark_track: "replay_compression"
+    success_gate:
+      replay_exactness_min: 0.95
+      answer_fidelity_min: 0.90
+    kill_gate:
+      replay_exactness_max: 0.80
+      answer_fidelity_max: 0.85
+  - id: "H2"
+    name: "Canonical memory cuts serving context"
+    benchmark_track: "memory_cost"
+    success_gate:
+      token_reduction_median_x: 5.0
+      success_regression_max: 0.0
+    kill_gate:
+      token_reduction_median_x: 2.0
+      success_regression_min: -0.01
+  - id: "H3"
+    name: "Off-orbit detection beats vector-only and heuristic baselines"
+    benchmark_track: "anomaly"
+    success_gate:
+      f1_gain_points_min: 10
+    kill_gate:
+      f1_gain_points_max: 3
+  - id: "H4"
+    name: "Planner state improves long-horizon completion"
+    benchmark_track: "agent_planning"
+    success_gate:
+      relative_gain_min: 0.15
+    kill_gate:
+      relative_gain_max: 0.00
+  - id: "H5"
+    name: "Hybrid routing beats any single memory style on mixed workloads"
+    benchmark_track: "mixed_workload"
+    success_gate:
+      frontier_advantage_required: true
+    kill_gate:
+      frontier_advantage_required: false
+  - id: "H6"
+    name: "Dynamic external memory updates help without full retraining"
+    benchmark_track: "continual_memory"
+    success_gate:
+      full_weight_update_required: false
+      explicit_memory_adaptation_visible: true
+    kill_gate:
+      repeated_weight_updates_required: true
+
+preferred_domains:
+  - "agent_traces"
+  - "workflow_logs"
+  - "code_test_build_loops"
+  - "incident_remediation"
+  - "observability_sequences"
+
+avoid_domains:
+  - "arbitrary_open_domain_prose"
+  - "weakly_repetitive_corpora"
+  - "high_noise_without_state_abstraction"

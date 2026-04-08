@@ -5,6 +5,13 @@
     "apps/web"
   ],
   "scripts": {
+    "bootstrap": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/bootstrap.ps1",
+    "run:api": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-api.ps1",
+    "run:web": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-web.ps1",
+    "seed": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/seed-data.ps1",
+    "export:training": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/export-training-data.ps1",
+    "verify": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/test-all.ps1",
+    "smoke:api": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/smoke-api.ps1",
     "dev:web": "npm --workspace orbit-web run dev",
     "build:web": "npm --workspace orbit-web run build",
     "typecheck:web": "npm --workspace orbit-web run typecheck",

@@ -1,0 +1,96 @@
+version: "0.1"
+objective: "Test whether Orbit-AI improves stateful AI workflows through sidecar memory, adapter tuning, or feature-conditioned training."
+
+datasets:
+  - id: "reference-orbit-sequences"
+    kind: "synthetic"
+    suites:
+      - "orbitbench"
+      - "planning"
+  - id: "real-agent-traces"
+    kind: "planned"
+    suites:
+      - "agent-memory"
+      - "retrieval"
+      - "planning"
+  - id: "workflow-remediation-traces"
+    kind: "planned"
+    suites:
+      - "orbitbench"
+      - "anomaly"
+      - "planning"
+
+model_modes:
+  - id: "raw"
+    description: "No orbit context, raw prompt or baseline memory only."
+  - id: "sidecar"
+    description: "Orbit-AI features injected at inference time."
+  - id: "adapter"
+    description: "Adapter-tuned model using orbit-aware supervision."
+  - id: "sft"
+    description: "Feature-conditioned supervised fine-tune."
+
+baseline_families:
+  - "vector"
+  - "graph"
+  - "memory"
+  - "hybrid"
+  - "long-context"
+
+experiments:
+  - id: "exp-orbitbench-sidecar"
+    suite: "orbitbench"
+    dataset_id: "reference-orbit-sequences"
+    model_mode: "sidecar"
+    compare_against:
+      - "raw"
+      - "vector"
+      - "graph"
+    targets:
+      replay_exactness: 0.999
+      hybrid_retrieval_win_rate: 0.55
+      planner_state_accuracy: 0.65
+  - id: "exp-agent-memory-sidecar"
+    suite: "agent-memory"
+    dataset_id: "real-agent-traces"
+    model_mode: "sidecar"
+    compare_against:
+      - "raw"
+      - "memory"
+      - "long-context"
+    targets:
+      token_reduction: 0.30
+      task_success_delta: 0.10
+  - id: "exp-planner-adapter"
+    suite: "planning"
+    dataset_id: "workflow-remediation-traces"
+    model_mode: "adapter"
+    compare_against:
+      - "sidecar"
+      - "raw"
+    targets:
+      planner_state_accuracy: 0.75
+      sink_risk_calibration: 0.80
+  - id: "exp-retrieval-sft"
+    suite: "retrieval"
+    dataset_id: "real-agent-traces"
+    model_mode: "sft"
+    compare_against:
+      - "sidecar"
+      - "vector"
+      - "graph"
+    targets:
+      hybrid_retrieval_win_rate: 0.60
+      latency_budget_ratio: 1.50
+
+required_logged_fields:
+  - "dataset_version"
+  - "extraction_config_version"
+  - "benchmark_suite"
+  - "model_name"
+  - "model_mode"
+  - "prompt_template_version"
+  - "token_budget"
+  - "latency_ms"
+  - "artifact_path"
+  - "judge_method"
