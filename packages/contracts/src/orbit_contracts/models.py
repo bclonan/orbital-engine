@@ -19,6 +19,22 @@ class BaselineFamily(StrEnum):
     HYBRID = "hybrid"
 
 
+class PluginKind(StrEnum):
+    MARKET_DATA = "market_data"
+    EXECUTION = "execution"
+
+
+class PluginAuthMode(StrEnum):
+    NONE = "none"
+    API_KEY = "api_key"
+    CREDENTIALS = "credentials"
+
+
+class PaperOrderSide(StrEnum):
+    BUY = "buy"
+    SELL = "sell"
+
+
 class DatasetMetadata(BaseModel):
     id: str
     name: str
@@ -73,6 +89,28 @@ class MarketUniverseItem(BaseModel):
     anomaly_score: float | None = None
 
 
+class PluginDescriptor(BaseModel):
+    id: str
+    name: str
+    kind: PluginKind
+    version: str
+    description: str
+    auth_mode: PluginAuthMode = PluginAuthMode.NONE
+    capabilities: list[str] = Field(default_factory=list)
+    default_symbols: list[str] = Field(default_factory=list)
+    config_fields: list[str] = Field(default_factory=list)
+    sandbox_safe: bool = True
+
+
+class PluginHealth(BaseModel):
+    plugin_id: str
+    kind: PluginKind
+    status: str
+    configured: bool
+    detail: str
+    last_checked: str
+
+
 class IngestJobRequest(BaseModel):
     dataset_id: str
     source: str
@@ -116,6 +154,13 @@ class OrbitizedMarketResponse(BaseModel):
     next_state_forecast: int
     next_return_band: str
     regime_label: str
+
+
+class MarketDataRequest(BaseModel):
+    plugin_id: str
+    symbols: list[str] = Field(..., min_length=1)
+    timeframe: str = "1h"
+    limit: int = Field(default=48, ge=8, le=500)
 
 
 class MemoryExtractRequest(BaseModel):
@@ -294,6 +339,95 @@ class SignalScore(BaseModel):
     phase: int | None
     risk_overlay: str
     explanation: list[str] = Field(default_factory=list)
+
+
+class TerminalAsset(BaseModel):
+    symbol: str
+    provider_id: str
+    timeframe: str
+    asset_class: str
+    venue: str
+    last_price: float
+    price_change: float
+    price_change_pct: float
+    volume: float
+    states: list[int]
+    cycle: list[int]
+    prefix_length: int
+    phase: int
+    regime_label: str
+    next_state_forecast: int
+    next_return_band: str
+    anomaly_score: float
+    compression_ratio: float
+    signal: str
+    risk_overlay: str
+    rationale: list[str] = Field(default_factory=list)
+    bars: list[MarketBar] = Field(default_factory=list)
+
+
+class PaperOrderRequest(BaseModel):
+    plugin_id: str = "paper-broker"
+    market_plugin_id: str
+    symbol: str
+    side: PaperOrderSide
+    quantity: float = Field(..., gt=0)
+    order_type: str = "market"
+    timeframe: str = "1h"
+    notes: str = ""
+
+
+class PaperOrderRecord(BaseModel):
+    id: str
+    plugin_id: str
+    market_plugin_id: str
+    symbol: str
+    side: PaperOrderSide
+    quantity: float
+    price: float
+    notional: float
+    status: str
+    submitted_at: str
+    notes: str = ""
+
+
+class PaperPosition(BaseModel):
+    symbol: str
+    quantity: float
+    avg_price: float
+    market_price: float
+    market_value: float
+    cost_basis: float
+    unrealized_pnl: float
+    unrealized_pnl_pct: float
+
+
+class PaperPortfolio(BaseModel):
+    plugin_id: str
+    cash: float
+    equity: float
+    buying_power: float
+    realized_pnl: float
+    positions: list[PaperPosition] = Field(default_factory=list)
+    orders: list[PaperOrderRecord] = Field(default_factory=list)
+    updated_at: str
+    notes: list[str] = Field(default_factory=list)
+
+
+class TerminalOverviewRequest(BaseModel):
+    market_plugin_id: str = "demo-market-data"
+    execution_plugin_id: str = "paper-broker"
+    symbols: list[str] = Field(default_factory=list)
+    timeframe: str = "1h"
+    limit: int = Field(default=48, ge=8, le=500)
+
+
+class TerminalOverview(BaseModel):
+    request: TerminalOverviewRequest
+    plugins: list[PluginHealth]
+    assets: list[TerminalAsset]
+    portfolio: PaperPortfolio
+    substrate_notes: list[str] = Field(default_factory=list)
 
 
 class BacktestRunRequest(BaseModel):

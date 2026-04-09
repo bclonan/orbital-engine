@@ -5,7 +5,9 @@ const route = useRoute();
 
 const navItems = [
   { label: "Overview", to: "/" },
+  { label: "Terminal", to: "/terminal" },
   { label: "Markets", to: "/markets" },
+  { label: "Plugins", to: "/plugins" },
   { label: "Datasets", to: "/datasets" },
   { label: "Orbits", to: "/orbits" },
   { label: "Planner", to: "/planner" },
@@ -24,7 +26,7 @@ const navItems = [
         <p class="eyebrow">Geometric Memory Runtime</p>
         <h1>Orbit-AI Engine</h1>
         <p class="brand-copy">
-          Canonical orbits, phase-aware retrieval, anomaly scoring, and exact replay contracts.
+          Live feeds, orbit substrate compression, paper execution, and exact replay contracts.
         </p>
       </div>
 
@@ -42,7 +44,7 @@ const navItems = [
 
       <div class="sidebar-card">
         <span class="sidebar-label">Operator Promise</span>
-        <p>Do not memorize the surface. Index the orbit, feeder, phase, and exception.</p>
+        <p>Do not memorize the tape. Condense it into orbit, feeder, phase, and exception.</p>
       </div>
     </aside>
 

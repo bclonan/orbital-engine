@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$env:UV_LINK_MODE = "copy"
 
 Set-Location "$PSScriptRoot\.."
 
@@ -21,4 +22,4 @@ for path in sorted(seed_dir.glob("*.json")):
     print(f"Exported {dataset.dataset.id} training bundle to {manifest['output_dir']}")
     for name, meta in manifest["files"].items():
         print(f"- {name}: {meta['count']} records")
-'@ | uv run --project apps/api python -
+'@ | uv run --no-sync --project apps/api python -

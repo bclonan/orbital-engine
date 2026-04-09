@@ -2,15 +2,18 @@
 
 :root {
   color-scheme: light;
-  --bg: #f4efe6;
-  --panel: rgba(255, 250, 240, 0.84);
-  --panel-strong: rgba(255, 246, 231, 0.98);
-  --border: rgba(65, 45, 26, 0.14);
-  --text: #27180f;
-  --muted: #6b5848;
-  --accent: #0b7a75;
-  --accent-soft: rgba(11, 122, 117, 0.12);
-  --warm: #d8752a;
+  --bg: #f1ede4;
+  --panel: rgba(255, 250, 240, 0.9);
+  --panel-strong: rgba(252, 246, 235, 0.98);
+  --border: rgba(56, 44, 29, 0.14);
+  --text: #22170f;
+  --muted: #66584a;
+  --accent: #0f6f70;
+  --accent-soft: rgba(15, 111, 112, 0.11);
+  --warm: #c46828;
+  --cool: #1d3e63;
+  --positive: #16734f;
+  --negative: #b0492f;
   --shadow: 0 24px 60px rgba(66, 44, 19, 0.08);
 }
 
@@ -127,6 +130,66 @@ a {
   background: linear-gradient(135deg, rgba(255, 246, 231, 0.98), rgba(240, 250, 248, 0.95));
 }
 
+.terminal-hero,
+.workspace-card,
+.terminal-panel,
+.plugin-card,
+.plugin-health-card,
+.asset-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+
+.terminal-hero,
+.workspace-card,
+.terminal-panel,
+.plugin-card {
+  padding: 22px;
+}
+
+.terminal-hero {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 18px;
+  background:
+    linear-gradient(135deg, rgba(255, 244, 225, 0.98), rgba(239, 247, 250, 0.96)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+}
+
+.terminal-status {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.terminal-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.74rem;
+  background: rgba(15, 111, 112, 0.12);
+  color: var(--accent);
+}
+
+.terminal-pill.subtle {
+  background: rgba(34, 23, 15, 0.07);
+  color: var(--muted);
+}
+
+.success-pill {
+  background: rgba(22, 115, 79, 0.12);
+  color: var(--positive);
+}
+
+.warning-pill {
+  background: rgba(196, 104, 40, 0.14);
+  color: var(--warm);
+}
+
 .hero-title,
 .section-title {
   margin: 8px 0 10px;
@@ -183,19 +246,23 @@ a {
   color: var(--warm);
 }
 
-.table-card table {
+.table-card table,
+.terminal-panel table {
   width: 100%;
   border-collapse: collapse;
 }
 
 .table-card th,
-.table-card td {
+.table-card td,
+.terminal-panel th,
+.terminal-panel td {
   padding: 14px 10px;
   text-align: left;
   border-bottom: 1px solid rgba(65, 45, 26, 0.08);
 }
 
-.table-card th {
+.table-card th,
+.terminal-panel th {
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.78rem;
   color: var(--muted);
@@ -234,6 +301,112 @@ a {
   cursor: pointer;
 }
 
+.secondary-button {
+  background: rgba(34, 23, 15, 0.08) !important;
+  color: var(--text) !important;
+}
+
+.workspace-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.workspace-grid.compact {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.field-block {
+  display: grid;
+  gap: 8px;
+}
+
+.field-block.wide {
+  margin: 16px 0;
+}
+
+.field-block input,
+.field-block select {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 0 14px;
+  font: inherit;
+  background: var(--panel-strong);
+}
+
+.terminal-layout {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1.5fr 1fr;
+}
+
+.terminal-panel-header,
+.asset-topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: start;
+}
+
+.terminal-heading {
+  margin: 8px 0 12px;
+  font-size: 1.2rem;
+}
+
+.asset-grid,
+.plugin-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.asset-grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.plugin-grid {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.asset-card,
+.plugin-health-card {
+  padding: 16px;
+}
+
+.asset-card h4 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.asset-price {
+  display: grid;
+  justify-items: end;
+}
+
+.asset-chip-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+
+.portfolio-strip {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(65, 45, 26, 0.08);
+}
+
+.positive {
+  color: var(--positive);
+}
+
+.negative {
+  color: var(--negative);
+}
+
 .split {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -252,5 +425,10 @@ a {
 
   .content {
     padding: 20px;
+  }
+
+  .terminal-hero,
+  .terminal-layout {
+    grid-template-columns: 1fr;
   }
 }

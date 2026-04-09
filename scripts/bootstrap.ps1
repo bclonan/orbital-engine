@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$env:UV_LINK_MODE = "copy"
 
 Set-Location "$PSScriptRoot\.."
 
@@ -9,4 +10,3 @@ Write-Host "Installing web dependencies..."
 npm install
 
 Write-Host "Bootstrap complete."
-

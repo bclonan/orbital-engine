@@ -101,3 +101,48 @@ def test_direct_market_orbitize_and_backtest_endpoints_work():
     payload = backtest.json()
     assert payload["best_model"] == "motif_knn"
     assert len(payload["scores"]) == 4
+
+
+def test_plugins_and_terminal_endpoints_work():
+    plugins = client.get("/plugins")
+    assert plugins.status_code == 200
+    plugin_ids = {item["id"] for item in plugins.json()}
+    assert {"demo-market-data", "paper-broker"}.issubset(plugin_ids)
+
+    terminal = client.post(
+        "/terminal/overview",
+        json={
+            "market_plugin_id": "demo-market-data",
+            "execution_plugin_id": "paper-broker",
+            "symbols": ["ORB8", "HYBRID"],
+            "timeframe": "1h",
+            "limit": 24,
+        },
+    )
+    assert terminal.status_code == 200
+    payload = terminal.json()
+    assert len(payload["assets"]) == 2
+    assert payload["portfolio"]["plugin_id"] == "paper-broker"
+
+
+def test_paper_order_flow_updates_portfolio():
+    reset = client.post("/paper/reset")
+    assert reset.status_code == 200
+    assert reset.json()["cash"] == 100000.0
+
+    order = client.post(
+        "/paper/orders",
+        json={
+            "plugin_id": "paper-broker",
+            "market_plugin_id": "demo-market-data",
+            "symbol": "ORB8",
+            "side": "buy",
+            "quantity": 1,
+            "timeframe": "1h",
+            "notes": "test order",
+        },
+    )
+    assert order.status_code == 200
+    payload = order.json()
+    assert payload["order"]["status"] == "filled"
+    assert any(position["symbol"] == "ORB8" for position in payload["portfolio"]["positions"])

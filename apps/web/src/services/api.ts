@@ -161,6 +161,105 @@ export type MarketOverview = {
 export type SignalScore = MarketOverview["latest_signal"];
 export type BacktestRun = MarketOverview["latest_backtest"];
 export type RiskState = MarketOverview["risk"];
+export type PluginDescriptor = {
+  id: string;
+  name: string;
+  kind: "market_data" | "execution";
+  version: string;
+  description: string;
+  auth_mode: "none" | "api_key" | "credentials";
+  capabilities: string[];
+  default_symbols: string[];
+  config_fields: string[];
+  sandbox_safe: boolean;
+};
+export type PluginHealth = {
+  plugin_id: string;
+  kind: PluginDescriptor["kind"];
+  status: string;
+  configured: boolean;
+  detail: string;
+  last_checked: string;
+};
+export type TerminalAsset = {
+  symbol: string;
+  provider_id: string;
+  timeframe: string;
+  asset_class: string;
+  venue: string;
+  last_price: number;
+  price_change: number;
+  price_change_pct: number;
+  volume: number;
+  states: number[];
+  cycle: number[];
+  prefix_length: number;
+  phase: number;
+  regime_label: string;
+  next_state_forecast: number;
+  next_return_band: string;
+  anomaly_score: number;
+  compression_ratio: number;
+  signal: string;
+  risk_overlay: string;
+  rationale: string[];
+  bars: Array<{
+    timestamp: string;
+    symbol: string;
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    volume: number;
+  }>;
+};
+export type PaperOrder = {
+  id: string;
+  plugin_id: string;
+  market_plugin_id: string;
+  symbol: string;
+  side: "buy" | "sell";
+  quantity: number;
+  price: number;
+  notional: number;
+  status: string;
+  submitted_at: string;
+  notes: string;
+};
+export type PaperPosition = {
+  symbol: string;
+  quantity: number;
+  avg_price: number;
+  market_price: number;
+  market_value: number;
+  cost_basis: number;
+  unrealized_pnl: number;
+  unrealized_pnl_pct: number;
+};
+export type PaperPortfolio = {
+  plugin_id: string;
+  cash: number;
+  equity: number;
+  buying_power: number;
+  realized_pnl: number;
+  positions: PaperPosition[];
+  orders: PaperOrder[];
+  updated_at: string;
+  notes: string[];
+};
+export type TerminalOverview = {
+  request: {
+    market_plugin_id: string;
+    execution_plugin_id: string;
+    symbols: string[];
+    timeframe: string;
+    limit: number;
+  };
+  plugins: PluginHealth[];
+  assets: TerminalAsset[];
+  portfolio: PaperPortfolio;
+  substrate_notes: string[];
+};
 export type IngestJobResult = {
   job_id: string;
   dataset_id: string;
@@ -182,6 +281,10 @@ export type MemoryExtractResult = {
   horizon: string;
   detail: string;
 };
+export type PaperOrderResponse = {
+  order: PaperOrder;
+  portfolio: PaperPortfolio;
+};
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:8000";
 
@@ -201,6 +304,44 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   overview: () => request<OverviewSnapshot>("/overview"),
   marketOverview: () => request<MarketOverview>("/markets/overview"),
+  plugins: (kind?: PluginDescriptor["kind"]) =>
+    request<PluginDescriptor[]>(kind ? `/plugins?kind=${kind}` : "/plugins"),
+  pluginHealth: () => request<PluginHealth[]>("/plugins/health"),
+  terminalOverview: (payload: {
+    market_plugin_id: string;
+    execution_plugin_id: string;
+    symbols: string[];
+    timeframe: string;
+    limit: number;
+  }) =>
+    request<TerminalOverview>("/terminal/overview", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  marketSnapshot: (payload: { plugin_id: string; symbols: string[]; timeframe: string; limit: number }) =>
+    request<TerminalAsset[]>("/markets/live", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  paperPortfolio: (pluginId = "paper-broker", marketPluginId = "demo-market-data") =>
+    request<PaperPortfolio>(`/paper/portfolio?plugin_id=${pluginId}&market_plugin_id=${marketPluginId}`),
+  paperOrder: (payload: {
+    plugin_id: string;
+    market_plugin_id: string;
+    symbol: string;
+    side: "buy" | "sell";
+    quantity: number;
+    timeframe: string;
+    notes: string;
+  }) =>
+    request<PaperOrderResponse>("/paper/orders", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  resetPaperPortfolio: (pluginId = "paper-broker") =>
+    request<PaperPortfolio>(`/paper/reset?plugin_id=${pluginId}`, {
+      method: "POST",
+    }),
   datasets: () => request<Array<{ id: string }>>("/datasets"),
   row: (id: string) => request(`/rows/${id}`),
   retrieval: (text: string, limit = 5) =>

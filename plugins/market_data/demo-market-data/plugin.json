@@ -1,0 +1,14 @@
+{
+  "id": "demo-market-data",
+  "name": "Demo Market Data",
+  "kind": "market_data",
+  "version": "1.0.0",
+  "description": "Deterministic local prices for development, regression, and terminal design work.",
+  "auth_mode": "none",
+  "capabilities": ["candles", "quotes", "substrate-testing"],
+  "default_symbols": ["ORB8", "HYBRID", "NOISY"],
+  "config_fields": [],
+  "sandbox_safe": true,
+  "module": "provider.py",
+  "class": "DemoMarketDataPlugin"
+}

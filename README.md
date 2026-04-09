@@ -28,7 +28,7 @@ The included seed dataset is synthetic and derived from the supplied specs and d
 - `apps/api`
   FastAPI app, runtime orchestration, HTTP routes, and storage adapters.
 - `apps/web`
-  Vue app for overview, datasets, orbits, rows, planner, retrieval, benchmarks, and governance.
+  Vue app for overview, terminal operations, plugins, datasets, orbits, rows, planner, retrieval, benchmarks, and governance.
 - `packages/contracts`
   Shared data contracts.
 - `packages/orbit-engine`
@@ -47,6 +47,8 @@ The included seed dataset is synthetic and derived from the supplied specs and d
   Exploration and validation notebooks.
 - `scripts`
   Bootstrap, seed, run, smoke, and verify scripts.
+- `plugins`
+  Provider-agnostic market-data and execution adapters loaded at runtime.
 
 ## Quick Start
 
@@ -94,6 +96,18 @@ npm run dev
 ```
 
 This starts the API in a separate PowerShell process and then starts the web app.
+
+### 6. Open the practical terminal
+
+After the API and web app are running, open the `Terminal` page in the UI.
+
+That page is the practical operator surface for:
+
+- live market-data plugins
+- orbit-state compression of real candles
+- plugin health
+- paper order entry
+- portfolio and blotter tracking
 
 ## Run Scripts
 
@@ -153,6 +167,28 @@ Start on the Overview page to see:
 - replay and compression metrics
 - recent run receipts
 - latest promotion records
+
+### Terminal
+
+Use the Terminal page when you want the system to behave like a practical tool rather than a static benchmark shell.
+
+It lets you:
+
+- choose a market-data plugin such as `coinbase-public`, `alpha-vantage`, or `demo-market-data`
+- condense live candles into orbit states and compact cycle memory
+- inspect signal, phase, anomaly pressure, and compression ratio per symbol
+- place paper orders through the built-in `paper-broker`
+- monitor portfolio, blotter, and plugin health in one place
+
+### Plugins
+
+Use the Plugins page to inspect:
+
+- installed adapters under `plugins/`
+- auth requirements
+- default symbols
+- capabilities
+- live health status
 
 ### Datasets
 
@@ -235,6 +271,13 @@ Use the Governance page to:
 - `GET /markets/overview`
 - `POST /markets/orbitize`
 - `POST /markets/backtest`
+- `POST /markets/live`
+- `GET /plugins`
+- `GET /plugins/health`
+- `POST /terminal/overview`
+- `GET /paper/portfolio`
+- `POST /paper/orders`
+- `POST /paper/reset`
 - `GET /datasets`
 - `GET /datasets/{dataset_id}`
 - `POST /datasets/import`
@@ -320,6 +363,8 @@ For the markets-specific execution, backlog, and benchmark blueprints, read:
 
 - Local persistence is JSON-backed by design so development stays simple.
 - The adapters are shaped so Postgres, Redis, object storage, and stronger retrieval backends can replace the current local implementations later.
+- Live market-data and execution providers are now loaded from the repo-level `plugins/` directory instead of being hard-coded into the runtime.
+- The built-in execution path is paper-only by default and is intentionally separated from market-data plugins.
 - The current `vector`, `graph`, and `memory` baselines are local proxy baselines intended for clean scaffolding, not final production-strength benchmark claims.
 - The included benchmark suite is a strong starting point, but broader claims should wait until real agent or workflow traces are added.
 - Semi-real datasets now exist for `real-agent-traces` and `workflow-remediation-traces` to exercise the integration and validation paths locally.
@@ -335,3 +380,7 @@ Foundational architectural changes are recorded here:
 For the attached runtime-zip-compatible demo flow, read:
 
 [Markets Demo Runtime](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/markets-demo-runtime.md)
+
+For the real-feed plugin system and the practical terminal workflow, read:
+
+[Live Plugins And Terminal](C:/Users/bradl/OneDrive/Documents/GitHub/orbital-engine/docs/live-plugins-and-terminal.md)

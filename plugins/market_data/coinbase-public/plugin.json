@@ -1,0 +1,14 @@
+{
+  "id": "coinbase-public",
+  "name": "Coinbase Public",
+  "kind": "market_data",
+  "version": "1.0.0",
+  "description": "Live public crypto candles and ticker data from Coinbase Exchange.",
+  "auth_mode": "none",
+  "capabilities": ["candles", "quotes", "crypto"],
+  "default_symbols": ["BTC-USD", "ETH-USD", "SOL-USD"],
+  "config_fields": [],
+  "sandbox_safe": true,
+  "module": "provider.py",
+  "class": "CoinbasePublicPlugin"
+}

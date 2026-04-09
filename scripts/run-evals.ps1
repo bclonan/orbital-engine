@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$env:UV_LINK_MODE = "copy"
 
 Set-Location "$PSScriptRoot\.."
 
@@ -19,4 +20,4 @@ for manifest_path in sorted(training_root.glob("*/manifest.json")):
     output_dir = output_root / dataset_id
     report = run_eval_report(manifest_path, dataset_path, gates_path, output_dir)
     print(f"Evaluated {dataset_id}: {report['summary']['passes']} pass / {report['summary']['kills']} kill")
-'@ | uv run --project apps/api python -
+'@ | uv run --no-sync --project apps/api python -

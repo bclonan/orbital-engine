@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$env:UV_LINK_MODE = "copy"
 
 Set-Location "$PSScriptRoot\.."
 
@@ -28,5 +29,4 @@ for path in sorted(seed_dir.glob("*.json")):
 print("Seed complete:")
 for item in seeded:
     print(f"- {item['dataset_id']}: {item['rows']} rows, {item['orbits']} orbit families, suite {item['benchmark_suite']}")
-'@ | uv run --project apps/api python -
-
+'@ | uv run --no-sync --project apps/api python -

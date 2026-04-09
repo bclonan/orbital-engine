@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$env:UV_LINK_MODE = "copy"
 
 Set-Location "$PSScriptRoot\.."
 

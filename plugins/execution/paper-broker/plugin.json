@@ -1,0 +1,14 @@
+{
+  "id": "paper-broker",
+  "name": "Paper Broker",
+  "kind": "execution",
+  "version": "1.0.0",
+  "description": "Local paper-trading broker with durable blotter and portfolio state.",
+  "auth_mode": "none",
+  "capabilities": ["market-orders", "portfolio", "blotter", "paper-trading"],
+  "default_symbols": [],
+  "config_fields": [],
+  "sandbox_safe": true,
+  "module": "provider.py",
+  "class": "PaperBrokerPlugin"
+}

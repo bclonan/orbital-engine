@@ -178,6 +178,7 @@ version = "0.1.0"
 source = { editable = "apps/api" }
 dependencies = [
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "orbit-ai-core" },
     { name = "orbit-contracts" },
     { name = "orbit-engine" },
@@ -186,14 +187,13 @@ dependencies = [
 
 [package.optional-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.111,<1.0" },
-    { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27,<1.0" },
+    { name = "httpx", specifier = ">=0.27,<1.0" },
     { name = "orbit-ai-core", editable = "packages/ai-core" },
     { name = "orbit-contracts", editable = "packages/contracts" },
     { name = "orbit-engine", editable = "packages/orbit-engine" },

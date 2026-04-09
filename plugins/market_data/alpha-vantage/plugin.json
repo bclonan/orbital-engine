@@ -1,0 +1,14 @@
+{
+  "id": "alpha-vantage",
+  "name": "Alpha Vantage",
+  "kind": "market_data",
+  "version": "1.0.0",
+  "description": "Stock and ETF market data adapter using Alpha Vantage HTTP APIs.",
+  "auth_mode": "api_key",
+  "capabilities": ["candles", "equities", "etfs"],
+  "default_symbols": ["IBM", "SPY", "QQQ"],
+  "config_fields": ["ALPHAVANTAGE_API_KEY"],
+  "sandbox_safe": true,
+  "module": "provider.py",
+  "class": "AlphaVantagePlugin"
+}

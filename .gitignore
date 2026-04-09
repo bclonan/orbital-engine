@@ -9,4 +9,4 @@ __pycache__/
 .DS_Store
 coverage/
 data/artifacts/*.json
-
+data/artifacts/plugins/

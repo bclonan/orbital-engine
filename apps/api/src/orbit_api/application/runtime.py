@@ -16,14 +16,20 @@ from orbit_contracts import (
     IngestJobRequest,
     IngestJobResult,
     MarketConnectorStatus,
+    MarketDataRequest,
     MarketOverview,
     MarketUniverseItem,
     MemoryExtractRequest,
     MemoryExtractResult,
     OrbitizedMarketResponse,
     OverviewSnapshot,
+    PaperOrderRequest,
+    PaperPortfolio,
     PlannerScoreRequest,
     PlannerScoreResponse,
+    PluginDescriptor,
+    PluginHealth,
+    PluginKind,
     PriceSeriesRequest,
     PromotionRecord,
     PromotionRequest,
@@ -34,18 +40,29 @@ from orbit_contracts import (
     SequenceRow,
     SignalScore,
     SignalScoreRequest,
+    TerminalAsset,
+    TerminalOverview,
+    TerminalOverviewRequest,
 )
 from orbit_engine import build_orbit_index, build_reconstruction_contract, orbitize_prices
 from orbit_engine.extractor import extract_row_spec
 
 from orbit_api.domain.ports import ArtifactStore, DatasetRepository, PromotionRepository
+from orbit_api.plugins import PluginRegistry
 
 
 class OrbitRuntime:
-    def __init__(self, repository: DatasetRepository, artifacts: ArtifactStore, promotions: PromotionRepository) -> None:
+    def __init__(
+        self,
+        repository: DatasetRepository,
+        artifacts: ArtifactStore,
+        promotions: PromotionRepository,
+        plugins: PluginRegistry,
+    ) -> None:
         self.repository = repository
         self.artifacts = artifacts
         self.promotions = promotions
+        self.plugins = plugins
         self.snapshots: dict[str, OverviewSnapshot] = {}
         self.recent_runs: dict[str, list[RunReceipt]] = {}
         for dataset_id in self.repository.list_datasets():
@@ -199,6 +216,64 @@ class OrbitRuntime:
             max_cycle_len=request.max_cycle_len,
         )
 
+    def list_plugins(self, kind: PluginKind | None = None) -> list[PluginDescriptor]:
+        return self.plugins.list_plugins(kind)
+
+    def plugin_health(self) -> list[PluginHealth]:
+        health: list[PluginHealth] = []
+        for plugin in self.plugins.list_plugins():
+            instance = self.plugins.get(plugin.id)
+            health.append(instance.health())
+        return health
+
+    def market_snapshot(self, request: MarketDataRequest) -> list[TerminalAsset]:
+        bars_by_symbol = self._fetch_market_bars(request.plugin_id, request.symbols, request.timeframe, request.limit)
+        return [self._build_terminal_asset(request.plugin_id, request.timeframe, bars) for bars in bars_by_symbol.values() if bars]
+
+    def terminal_overview(self, request: TerminalOverviewRequest) -> TerminalOverview:
+        market_plugin = self.plugins.get_market_plugin(request.market_plugin_id)
+        symbols = request.symbols or market_plugin.descriptor.default_symbols
+        bars_by_symbol = self._fetch_market_bars(request.market_plugin_id, symbols, request.timeframe, request.limit)
+        assets = [self._build_terminal_asset(request.market_plugin_id, request.timeframe, bars) for bars in bars_by_symbol.values() if bars]
+        prices = {asset.symbol: asset.last_price for asset in assets}
+        portfolio = self.plugins.get_execution_plugin(request.execution_plugin_id).portfolio(prices=prices)
+        notes = [
+            "The terminal condenses raw candles into orbit states, cycle memory, phase, and anomaly pressure.",
+            "Execution stays paper-only by default so the same substrate can be validated before any real routing.",
+            "Use plugin health to decide whether a feed is production-credible or only suitable for research.",
+        ]
+        return TerminalOverview(
+            request=request,
+            plugins=self.plugin_health(),
+            assets=assets,
+            portfolio=portfolio,
+            substrate_notes=notes,
+        )
+
+    def paper_portfolio(self, plugin_id: str = "paper-broker", market_plugin_id: str = "demo-market-data") -> PaperPortfolio:
+        market_plugin = self.plugins.get_market_plugin(market_plugin_id)
+        symbols = market_plugin.descriptor.default_symbols or ["ORB8"]
+        bars_by_symbol = self._fetch_market_bars(market_plugin_id, symbols, "1h", 24)
+        prices = {symbol: bars[-1].close for symbol, bars in bars_by_symbol.items() if bars}
+        return self.plugins.get_execution_plugin(plugin_id).portfolio(prices=prices)
+
+    def paper_order(self, request: PaperOrderRequest):
+        assets = self.market_snapshot(
+            MarketDataRequest(
+                plugin_id=request.market_plugin_id,
+                symbols=[request.symbol],
+                timeframe=request.timeframe,
+                limit=24,
+            )
+        )
+        if not assets:
+            raise ValueError(f"No live bars returned for {request.symbol}.")
+        record = self.plugins.get_execution_plugin(request.plugin_id).submit_order(request, assets[0].last_price)
+        return {"order": record, "portfolio": self.paper_portfolio(request.plugin_id, request.market_plugin_id)}
+
+    def reset_paper_portfolio(self, plugin_id: str = "paper-broker") -> PaperPortfolio:
+        return self.plugins.get_execution_plugin(plugin_id).reset()
+
     def ingest_job(self, request: IngestJobRequest) -> IngestJobResult:
         receipt = self._make_receipt("ingest", request.dataset_id, f"Ingest scheduled for {', '.join(request.symbols)}.")
         artifact_name = self.artifacts.write_receipt(receipt)
@@ -348,8 +423,7 @@ class OrbitRuntime:
         universe: list[MarketUniverseItem] = []
         for row in snapshot.row_specs:
             symbol = row.label.split()[0].upper()
-            asset_class = "crypto" if symbol in {"BTC", "ETH", "SOL"} else "equity"
-            venue = "BINANCE" if asset_class == "crypto" else "NASDAQ"
+            asset_class, venue = self._classify_symbol(symbol)
             liquidity = "high" if symbol in {"BTC", "ETH", "SPY", "QQQ"} else "medium"
             universe.append(
                 MarketUniverseItem(
@@ -373,6 +447,76 @@ class OrbitRuntime:
                 return row
         return snapshot.row_specs[0]
 
+    def _fetch_market_bars(self, plugin_id: str, symbols: list[str], timeframe: str, limit: int):
+        plugin = self.plugins.get_market_plugin(plugin_id)
+        return plugin.fetch_bars(symbols, timeframe, limit)
+
+    def _build_terminal_asset(self, plugin_id: str, timeframe: str, bars):
+        symbol = bars[-1].symbol
+        prices = [bar.close for bar in bars]
+        orbitized = orbitize_prices(symbol, prices)
+        extraction = orbitized.extraction
+        state_count = max(1, len(orbitized.states))
+        compressed_units = max(1, len(extraction.prefix) + len(extraction.cycle))
+        phase = (len(orbitized.states) - extraction.tail_start - 1) % max(1, len(extraction.cycle))
+        last_price = bars[-1].close
+        previous_price = bars[-2].close if len(bars) > 1 else last_price
+        price_change = last_price - previous_price
+        price_change_pct = (price_change / previous_price) if previous_price else 0.0
+        signal, risk_overlay = self._live_signal_for(orbitized.regime_label, orbitized.next_return_band, extraction.anomaly_score)
+        asset_class, venue = self._classify_symbol(symbol)
+        return TerminalAsset(
+            symbol=symbol,
+            provider_id=plugin_id,
+            timeframe=timeframe,
+            asset_class=asset_class,
+            venue=venue,
+            last_price=last_price,
+            price_change=price_change,
+            price_change_pct=price_change_pct,
+            volume=bars[-1].volume,
+            states=orbitized.states,
+            cycle=[int(value) for value in extraction.cycle],
+            prefix_length=len(extraction.prefix),
+            phase=phase,
+            regime_label=orbitized.regime_label,
+            next_state_forecast=orbitized.next_state_forecast,
+            next_return_band=orbitized.next_return_band,
+            anomaly_score=extraction.anomaly_score,
+            compression_ratio=round(state_count / compressed_units, 3),
+            signal=signal,
+            risk_overlay=risk_overlay,
+            rationale=[
+                f"{symbol} condensed from {state_count} states into prefix {len(extraction.prefix)} + cycle {len(extraction.cycle)}.",
+                f"Phase {phase} in {orbitized.regime_label} with next band {orbitized.next_return_band}.",
+                "This is a substrate-assisted operator cue, not a blind execution order.",
+            ],
+            bars=bars[-12:],
+        )
+
+    def _live_signal_for(self, regime_label: str, next_return_band: str, anomaly_score: float) -> tuple[str, str]:
+        if anomaly_score >= 0.5:
+            return "reduce", "anomaly pressure rising"
+        if next_return_band in {"up", "large_up", "soft_up"}:
+            return (
+                ("accumulate", "structured orbit with supportive next-state forecast")
+                if regime_label == "structured_orbit"
+                else ("probe_long", "positive band forecast outside the strongest orbit structure")
+            )
+        if next_return_band in {"down", "large_down", "soft_down"}:
+            return (
+                ("hedge", "structured orbit but downside band suggests trimming or hedge overlays")
+                if regime_label == "structured_orbit"
+                else ("stand_down", "negative band forecast with weak structural support")
+            )
+        return "hold", "range-bound or neutral regime"
+
+    def _classify_symbol(self, symbol: str) -> tuple[str, str]:
+        normalized = symbol.upper()
+        if normalized.endswith("-USD") or normalized in {"BTC", "ETH", "SOL"}:
+            return "crypto", "COINBASE"
+        return "equity", "NYSE/NASDAQ"
+
 
 def build_runtime(base_path: Path) -> OrbitRuntime:
     from orbit_api.adapters.filesystem import JsonArtifactStore, JsonDatasetRepository, JsonPromotionRepository
@@ -380,4 +524,5 @@ def build_runtime(base_path: Path) -> OrbitRuntime:
     repository = JsonDatasetRepository(base_path / "data" / "seed")
     artifacts = JsonArtifactStore(base_path / "data" / "artifacts")
     promotions = JsonPromotionRepository(base_path / "data" / "artifacts" / "promotions.json")
-    return OrbitRuntime(repository, artifacts, promotions)
+    plugins = PluginRegistry(base_path)
+    return OrbitRuntime(repository, artifacts, promotions, plugins)

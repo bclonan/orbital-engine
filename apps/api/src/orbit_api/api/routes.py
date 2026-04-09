@@ -8,12 +8,16 @@ from orbit_contracts import (
     DatasetPayload,
     FeatureBackfillRequest,
     IngestJobRequest,
+    MarketDataRequest,
     MemoryExtractRequest,
+    PaperOrderRequest,
     PlannerScoreRequest,
     PriceSeriesRequest,
     PromotionRequest,
+    PluginKind,
     RetrievalQuery,
     SignalScoreRequest,
+    TerminalOverviewRequest,
 )
 
 from orbit_api.main import runtime
@@ -45,6 +49,50 @@ def orbitize_market_series(request: PriceSeriesRequest):
 @router.post("/markets/backtest")
 def backtest_market_series(request: BacktestRequest):
     return runtime.backtest_market_series(request)
+
+
+@router.post("/markets/live")
+def market_snapshot(request: MarketDataRequest):
+    try:
+        return runtime.market_snapshot(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/plugins")
+def list_plugins(kind: PluginKind | None = None):
+    return runtime.list_plugins(kind)
+
+
+@router.get("/plugins/health")
+def plugin_health():
+    return runtime.plugin_health()
+
+
+@router.post("/terminal/overview")
+def terminal_overview(request: TerminalOverviewRequest):
+    try:
+        return runtime.terminal_overview(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/paper/portfolio")
+def paper_portfolio(plugin_id: str = "paper-broker", market_plugin_id: str = "demo-market-data"):
+    return runtime.paper_portfolio(plugin_id, market_plugin_id)
+
+
+@router.post("/paper/orders")
+def paper_order(request: PaperOrderRequest):
+    try:
+        return runtime.paper_order(request)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/paper/reset")
+def reset_paper_portfolio(plugin_id: str = "paper-broker"):
+    return runtime.reset_paper_portfolio(plugin_id)
 
 
 @router.get("/datasets")

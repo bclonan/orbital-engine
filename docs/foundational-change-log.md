@@ -99,3 +99,16 @@ This log tracks structural changes to the project foundation as the spec evolves
 - Added `docs/markets-demo-runtime.md` and updated `README.md`.
 - Removed nothing.
 - Why: integrate the attached runtime zip and demo artifacts as a reproducible, adapter-friendly demo path without replacing the broader platform architecture already in place.
+
+## 2026-04-09 - Provider-agnostic plugin rack and operator terminal
+
+- Added a repo-level `plugins/` directory with discoverable market-data and execution adapters.
+- Added dynamic plugin loading in `apps/api/src/orbit_api/plugins/`.
+- Added market-data plugins for `demo-market-data`, `coinbase-public`, and `alpha-vantage`.
+- Added a local `paper-broker` execution plugin with durable portfolio and blotter state.
+- Extended shared contracts with plugin, terminal, and paper-trading models.
+- Added live operator endpoints for plugin discovery, terminal snapshots, live market condensation, paper portfolio inspection, and paper order submission.
+- Added a new terminal-grade Vue page and a plugin rack page.
+- Altered the operator scripts to use `uv run --no-sync` after bootstrap and set `UV_LINK_MODE=copy` for better Windows/OneDrive resilience.
+- Removed nothing.
+- Why: turn the project into a genuinely usable operator tool with real feed adapters, a safe execution rehearsal path, and a UI that uses the orbit substrate as a working application surface instead of only a research scaffold.
