@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Any, Protocol
 
 from orbit_contracts import DatasetPayload, OverviewSnapshot, PromotionRecord, PromotionRequest, RunReceipt
 
@@ -18,6 +18,9 @@ class DatasetRepository(Protocol):
 
 class ArtifactStore(Protocol):
     def write_receipt(self, receipt: RunReceipt, snapshot: OverviewSnapshot | None = None) -> str:
+        ...
+
+    def write_payload(self, prefix: str, payload: Any) -> str:
         ...
 
     def read(self, artifact_name: str) -> dict:

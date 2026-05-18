@@ -296,7 +296,21 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
   });
   if (!response.ok) {
-    throw new Error(`Request failed for ${path}`);
+    let detail = `Request failed for ${path}`;
+    const text = await response.text();
+    if (text) {
+      try {
+        const payload = JSON.parse(text) as { detail?: string };
+        if (payload?.detail) {
+          detail = payload.detail;
+        } else {
+          detail = text;
+        }
+      } catch {
+        detail = text;
+      }
+    }
+    throw new Error(detail);
   }
   return response.json() as Promise<T>;
 }

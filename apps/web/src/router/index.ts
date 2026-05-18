@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHashHistory } from "vue-router";
 
 import BenchmarksView from "../views/BenchmarksView.vue";
 import BacktestsView from "../views/BacktestsView.vue";
@@ -15,7 +15,7 @@ import RowDetailView from "../views/RowDetailView.vue";
 import TerminalView from "../views/TerminalView.vue";
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes: [
     { path: "/", component: DashboardView },
     { path: "/terminal", component: TerminalView },

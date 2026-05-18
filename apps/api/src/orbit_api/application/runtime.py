@@ -10,6 +10,7 @@ from orbit_contracts import (
     BacktestResponse,
     BacktestRun,
     BacktestRunRequest,
+    DatasetMetadata,
     DatasetPayload,
     FeatureBackfillRequest,
     FeatureBackfillResult,
@@ -275,7 +276,58 @@ class OrbitRuntime:
         return self.plugins.get_execution_plugin(plugin_id).reset()
 
     def ingest_job(self, request: IngestJobRequest) -> IngestJobResult:
-        receipt = self._make_receipt("ingest", request.dataset_id, f"Ingest scheduled for {', '.join(request.symbols)}.")
+        plugin = self.plugins.get_market_plugin(request.source)
+        bars_by_symbol = plugin.fetch_bars(request.symbols, "1h", 96)
+        imported_rows: list[SequenceRow] = []
+        raw_bars: dict[str, list[dict[str, object]]] = {}
+        for symbol, bars in bars_by_symbol.items():
+            if not bars:
+                continue
+            orbitized = orbitize_prices(symbol, [bar.close for bar in bars])
+            imported_rows.append(
+                SequenceRow(
+                    id=f"{self._slugify_symbol(symbol)}-orbit-row",
+                    label=f"{symbol} imported from {request.source}",
+                    sequence=orbitized.states,
+                )
+            )
+            raw_bars[symbol] = [bar.model_dump(mode="json") for bar in bars]
+
+        if not imported_rows:
+            raise ValueError(f"No bars were returned for source '{request.source}' and symbols {request.symbols}.")
+
+        dataset = DatasetPayload(
+            dataset=DatasetMetadata(
+                id=request.dataset_id,
+                name=f"Ingested Market Dataset ({request.source})",
+                description=f"Imported from plugin '{request.source}' for symbols: {', '.join(sorted(raw_bars))}.",
+                version=datetime.now(timezone.utc).strftime("%Y.%m.%d.%H%M%S"),
+                field=19,
+                row_count=len(imported_rows),
+                column_count=max(len(row.sequence) for row in imported_rows),
+                schema_hash="market-ingest-v1",
+                source_checksum=f"{request.source}:{','.join(sorted(raw_bars))}",
+                domain="market_states",
+            ),
+            rows=imported_rows,
+        )
+        self.import_dataset(dataset)
+        receipt = self._make_receipt("ingest", request.dataset_id, f"Ingest completed for {', '.join(sorted(raw_bars))}.")
+        raw_artifact = self.artifacts.write_payload(
+            f"ingest-{request.dataset_id}",
+            {
+                "request": request.model_dump(mode="json"),
+                "rows": [row.model_dump(mode="json") for row in imported_rows],
+                "bars": raw_bars,
+            },
+        )
+        receipt.details = {
+            "source": request.source,
+            "symbols": sorted(raw_bars),
+            "rows_imported": len(imported_rows),
+            "mode": request.mode,
+            "artifact": raw_artifact,
+        }
         artifact_name = self.artifacts.write_receipt(receipt)
         receipt.artifact_path = artifact_name
         self.recent_runs.setdefault(request.dataset_id, []).insert(0, receipt)
@@ -284,13 +336,47 @@ class OrbitRuntime:
             dataset_id=request.dataset_id,
             source=request.source,
             symbols=request.symbols,
-            status="scheduled",
-            detail=f"{request.mode} ingest queued with immutable replay receipt.",
+            status="completed",
+            detail=f"Imported {len(imported_rows)} symbol sequences from {request.source}. Raw bars stored in {raw_artifact}.",
         )
 
     def features_backfill(self, request: FeatureBackfillRequest) -> FeatureBackfillResult:
-        generated = max(1, len(request.symbols) * len(request.horizons) * 8)
-        receipt = self._make_receipt("features", request.dataset_id, f"Feature backfill scheduled for {generated} feature windows.")
+        snapshot = self.overview(request.dataset_id)
+        selected_rows = self._rows_for_symbols(snapshot, request.symbols)
+        if not selected_rows:
+            raise ValueError(f"No rows matched symbols {request.symbols} in dataset '{request.dataset_id}'.")
+        records: list[dict[str, object]] = []
+        for row in selected_rows:
+            symbol = row.label.split()[0].upper()
+            for horizon in request.horizons:
+                records.append(
+                    {
+                        "dataset_id": request.dataset_id,
+                        "row_id": row.row_id,
+                        "symbol": symbol,
+                        "horizon": horizon,
+                        "terminal_component": row.terminal_component,
+                        "terminal_type": row.terminal_type.value,
+                        "phase_offset": row.phase_offset,
+                        "cycle_length": len(row.cycle),
+                        "prefix_length": len(row.prefix),
+                        "convergence_length": row.convergence_length,
+                        "anomaly_score": row.anomaly_score,
+                        "confidence": row.confidence,
+                        "sequence_length": len(row.sequence),
+                    }
+                )
+        generated = len(records)
+        feature_artifact = self.artifacts.write_payload(
+            f"features-{request.dataset_id}",
+            {
+                "request": request.model_dump(mode="json"),
+                "generated_at": datetime.now(timezone.utc).isoformat(),
+                "records": records,
+            },
+        )
+        receipt = self._make_receipt("features", request.dataset_id, f"Feature backfill completed for {generated} records.")
+        receipt.details = {"artifact": feature_artifact, "records": generated}
         artifact_name = self.artifacts.write_receipt(receipt)
         receipt.artifact_path = artifact_name
         self.recent_runs.setdefault(request.dataset_id, []).insert(0, receipt)
@@ -298,7 +384,7 @@ class OrbitRuntime:
             dataset_id=request.dataset_id,
             features_generated=generated,
             horizons=request.horizons,
-            detail="Deterministic lag, volatility, and orbit-derived features staged for research and online scoring.",
+            detail=f"Persisted {generated} orbit-derived feature records to {feature_artifact}.",
         )
 
     def memory_extract(self, request: MemoryExtractRequest) -> MemoryExtractResult:
@@ -447,6 +533,12 @@ class OrbitRuntime:
                 return row
         return snapshot.row_specs[0]
 
+    def _rows_for_symbols(self, snapshot: OverviewSnapshot, symbols: list[str]):
+        normalized = {symbol.upper() for symbol in symbols}
+        if not normalized:
+            return snapshot.row_specs
+        return [row for row in snapshot.row_specs if row.label.split()[0].upper() in normalized]
+
     def _fetch_market_bars(self, plugin_id: str, symbols: list[str], timeframe: str, limit: int):
         plugin = self.plugins.get_market_plugin(plugin_id)
         return plugin.fetch_bars(symbols, timeframe, limit)
@@ -516,6 +608,9 @@ class OrbitRuntime:
         if normalized.endswith("-USD") or normalized in {"BTC", "ETH", "SOL"}:
             return "crypto", "COINBASE"
         return "equity", "NYSE/NASDAQ"
+
+    def _slugify_symbol(self, symbol: str) -> str:
+        return symbol.strip().lower().replace("/", "-").replace("_", "-")
 
 
 def build_runtime(base_path: Path) -> OrbitRuntime:

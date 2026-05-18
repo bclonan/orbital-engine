@@ -6,9 +6,19 @@ import OrbitBadge from "../components/OrbitBadge.vue";
 import { api, type OverviewSnapshot } from "../services/api";
 
 const snapshot = ref<OverviewSnapshot | null>(null);
+const loading = ref(true);
+const error = ref("");
 
 onMounted(async () => {
-  snapshot.value = await api.overview();
+  loading.value = true;
+  error.value = "";
+  try {
+    snapshot.value = await api.overview();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : "Unable to load overview.";
+  } finally {
+    loading.value = false;
+  }
 });
 
 const compressionMetric = computed(() =>
@@ -21,7 +31,23 @@ const replayMetric = computed(() =>
 </script>
 
 <template>
-  <section class="page" v-if="snapshot">
+  <section class="page" v-if="loading">
+    <article class="hero-card">
+      <span class="section-label">Program View</span>
+      <h2 class="hero-title">Loading runtime overview</h2>
+      <p class="page-copy">Fetching the latest dataset snapshot, receipts, and benchmark metrics.</p>
+    </article>
+  </section>
+
+  <section class="page" v-else-if="error">
+    <article class="hero-card">
+      <span class="section-label">Program View</span>
+      <h2 class="hero-title">Overview unavailable</h2>
+      <p class="page-copy">{{ error }}</p>
+    </article>
+  </section>
+
+  <section class="page" v-else-if="snapshot">
     <article class="hero-card">
       <span class="section-label">Program View</span>
       <h2 class="hero-title">{{ snapshot.dataset.name }}</h2>

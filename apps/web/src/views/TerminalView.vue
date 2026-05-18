@@ -14,6 +14,8 @@ const marketPlugins = ref<PluginDescriptor[]>([]);
 const executionPlugins = ref<PluginDescriptor[]>([]);
 const terminal = ref<TerminalOverview | null>(null);
 const statusMessage = ref("Waiting for terminal snapshot.");
+const loading = ref(true);
+const error = ref("");
 
 const selectedMarketPlugin = ref("coinbase-public");
 const selectedExecutionPlugin = ref("paper-broker");
@@ -55,59 +57,82 @@ function trendLine(asset: TerminalAsset) {
 }
 
 async function bootstrap() {
-  const [market, execution] = await Promise.all([api.plugins("market_data"), api.plugins("execution")]);
-  marketPlugins.value = market;
-  executionPlugins.value = execution;
-  if (!market.some((plugin) => plugin.id === selectedMarketPlugin.value) && market[0]) {
-    selectedMarketPlugin.value = market[0].id;
+  loading.value = true;
+  error.value = "";
+  try {
+    const [market, execution] = await Promise.all([api.plugins("market_data"), api.plugins("execution")]);
+    marketPlugins.value = market;
+    executionPlugins.value = execution;
+    if (!market.some((plugin) => plugin.id === selectedMarketPlugin.value) && market[0]) {
+      selectedMarketPlugin.value = market[0].id;
+    }
+    if (!execution.some((plugin) => plugin.id === selectedExecutionPlugin.value) && execution[0]) {
+      selectedExecutionPlugin.value = execution[0].id;
+    }
+    if (marketPlugin.value?.default_symbols.length) {
+      symbolsText.value = marketPlugin.value.default_symbols.join(",");
+      orderSymbol.value = marketPlugin.value.default_symbols[0];
+    }
+    await refresh();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : "Unable to bootstrap terminal.";
+  } finally {
+    loading.value = false;
   }
-  if (!execution.some((plugin) => plugin.id === selectedExecutionPlugin.value) && execution[0]) {
-    selectedExecutionPlugin.value = execution[0].id;
-  }
-  if (marketPlugin.value?.default_symbols.length) {
-    symbolsText.value = marketPlugin.value.default_symbols.join(",");
-    orderSymbol.value = marketPlugin.value.default_symbols[0];
-  }
-  await refresh();
 }
 
 async function refresh() {
-  terminal.value = await api.terminalOverview({
-    market_plugin_id: selectedMarketPlugin.value,
-    execution_plugin_id: selectedExecutionPlugin.value,
-    symbols: parseSymbols(),
-    timeframe: selectedTimeframe.value,
-    limit: limit.value,
-  });
-  if (terminal.value.assets[0]) {
-    orderSymbol.value = terminal.value.assets[0].symbol;
+  error.value = "";
+  try {
+    terminal.value = await api.terminalOverview({
+      market_plugin_id: selectedMarketPlugin.value,
+      execution_plugin_id: selectedExecutionPlugin.value,
+      symbols: parseSymbols(),
+      timeframe: selectedTimeframe.value,
+      limit: limit.value,
+    });
+    if (terminal.value.assets[0]) {
+      orderSymbol.value = terminal.value.assets[0].symbol;
+    }
+    statusMessage.value = `Terminal refreshed from ${selectedMarketPlugin.value} at ${new Date().toLocaleTimeString()}.`;
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : "Unable to refresh terminal.";
   }
-  statusMessage.value = `Terminal refreshed from ${selectedMarketPlugin.value} at ${new Date().toLocaleTimeString()}.`;
 }
 
 async function submitOrder() {
-  const result = await api.paperOrder({
-    plugin_id: selectedExecutionPlugin.value,
-    market_plugin_id: selectedMarketPlugin.value,
-    symbol: orderSymbol.value,
-    side: orderSide.value,
-    quantity: orderQuantity.value,
-    timeframe: selectedTimeframe.value,
-    notes: orderNotes.value,
-  });
-  if (terminal.value) {
-    terminal.value.portfolio = result.portfolio;
+  error.value = "";
+  try {
+    const result = await api.paperOrder({
+      plugin_id: selectedExecutionPlugin.value,
+      market_plugin_id: selectedMarketPlugin.value,
+      symbol: orderSymbol.value,
+      side: orderSide.value,
+      quantity: orderQuantity.value,
+      timeframe: selectedTimeframe.value,
+      notes: orderNotes.value,
+    });
+    if (terminal.value) {
+      terminal.value.portfolio = result.portfolio;
+    }
+    statusMessage.value = `${result.order.status.toUpperCase()}: ${result.order.side} ${result.order.quantity} ${result.order.symbol} @ ${result.order.price.toFixed(2)}`;
+    await refresh();
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : "Paper order failed.";
   }
-  statusMessage.value = `${result.order.status.toUpperCase()}: ${result.order.side} ${result.order.quantity} ${result.order.symbol} @ ${result.order.price.toFixed(2)}`;
-  await refresh();
 }
 
 async function resetPaper() {
-  const result = await api.resetPaperPortfolio(selectedExecutionPlugin.value);
-  if (terminal.value) {
-    terminal.value.portfolio = result;
+  error.value = "";
+  try {
+    const result = await api.resetPaperPortfolio(selectedExecutionPlugin.value);
+    if (terminal.value) {
+      terminal.value.portfolio = result;
+    }
+    statusMessage.value = "Paper portfolio reset to fresh state.";
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : "Unable to reset paper portfolio.";
   }
-  statusMessage.value = "Paper portfolio reset to fresh state.";
 }
 
 function syncDefaults() {
@@ -121,7 +146,27 @@ onMounted(bootstrap);
 </script>
 
 <template>
-  <section class="page terminal-page" v-if="terminal">
+  <section class="page terminal-page" v-if="loading">
+    <article class="terminal-hero">
+      <div>
+        <span class="section-label">Operator Terminal</span>
+        <h2 class="hero-title">Loading terminal</h2>
+        <p class="page-copy">Discovering plugins and fetching the first substrate snapshot.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="page terminal-page" v-else-if="error && !terminal">
+    <article class="terminal-hero">
+      <div>
+        <span class="section-label">Operator Terminal</span>
+        <h2 class="hero-title">Terminal unavailable</h2>
+        <p class="page-copy">{{ error }}</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="page terminal-page" v-else-if="terminal">
     <article class="terminal-hero">
       <div>
         <span class="section-label">Operator Terminal</span>
@@ -135,6 +180,7 @@ onMounted(bootstrap);
         <span class="terminal-pill">{{ selectedMarketPlugin }}</span>
         <span class="terminal-pill subtle">{{ selectedExecutionPlugin }}</span>
         <p class="page-copy">{{ statusMessage }}</p>
+        <p class="page-copy" v-if="error">{{ error }}</p>
       </div>
     </article>
 

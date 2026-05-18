@@ -1,5 +1,6 @@
 $ErrorActionPreference = "Stop"
 $env:UV_LINK_MODE = "copy"
+$env:PYTHONPATH = "apps/api/src;packages/contracts/src;packages/orbit-engine/src;packages/ai-core/src"
 
 Set-Location "$PSScriptRoot\.."
 

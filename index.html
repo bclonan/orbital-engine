@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orbit-AI Engine</title>
+    <meta
+      name="description"
+      content="Orbit-AI Engine homepage with verified local run commands and links to the operator app, terminal, markets, datasets, benchmarks, and API docs."
+    />
+    <style>
+      :root {
+        --bg: #08121f;
+        --panel: rgba(12, 24, 40, 0.88);
+        --text: #eef5ff;
+        --muted: #b3c3d8;
+        --line: rgba(139, 181, 255, 0.2);
+        --accent: #8bb5ff;
+        --accent-2: #7fe0bf;
+        --shadow: rgba(0, 0, 0, 0.24);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(127, 224, 191, 0.18), transparent 32%),
+          radial-gradient(circle at top right, rgba(139, 181, 255, 0.2), transparent 38%),
+          linear-gradient(180deg, #07101b, #0d1828 58%, #09111d);
+        line-height: 1.6;
+      }
+
+      main {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 20px 56px;
+      }
+
+      .hero,
+      .card {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: 0 20px 60px var(--shadow);
+      }
+
+      .hero {
+        padding: 28px;
+        border-radius: 24px;
+        margin-bottom: 18px;
+      }
+
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--accent-2);
+        font-size: 12px;
+        margin: 0 0 10px;
+      }
+
+      h1, h2, h3 {
+        margin-top: 0;
+        line-height: 1.2;
+      }
+
+      h1 {
+        font-size: clamp(2rem, 5vw, 3.25rem);
+        margin-bottom: 12px;
+      }
+
+      .lede,
+      .card p,
+      li,
+      footer {
+        color: var(--muted);
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 20px 0 10px;
+      }
+
+      .btn {
+        display: inline-block;
+        text-decoration: none;
+        color: #08121f;
+        background: var(--accent);
+        border-radius: 999px;
+        font-weight: 700;
+        padding: 10px 16px;
+      }
+
+      .btn.secondary {
+        background: var(--accent-2);
+      }
+
+      .notice {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(139, 181, 255, 0.08);
+        border: 1px solid rgba(139, 181, 255, 0.22);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        border-radius: 20px;
+        padding: 20px;
+      }
+
+      code {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 8px;
+        padding: 2px 6px;
+      }
+
+      pre {
+        overflow: auto;
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(0, 0, 0, 0.24);
+        border: 1px solid var(--line);
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      ul {
+        padding-left: 20px;
+        margin-bottom: 0;
+      }
+
+      footer {
+        margin-top: 18px;
+        font-size: 0.95rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Operator Runtime</p>
+        <h1>Orbit-AI Engine</h1>
+        <p class="lede">
+          A FastAPI + Vue application for orbit extraction, deterministic replay, retrieval comparison,
+          planning, benchmark inspection, market-data plugin workflows, and paper execution rehearsal.
+        </p>
+        <div class="button-row">
+          <a class="btn" href="http://127.0.0.1:5173/#/" target="_blank" rel="noopener noreferrer">Open Operator App</a>
+          <a class="btn secondary" href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener noreferrer">Open API Docs</a>
+        </div>
+        <div class="notice">
+          If you previously saw <strong>Not Found</strong>, use the `#` app links below. The web app now routes through hash URLs so direct local links remain valid without extra server rewrite config.
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Verified Run Commands</h2>
+          <p>From the repo root, these are the commands that match this project:</p>
+          <pre><code>npm run bootstrap
+npm run run:api
+npm run run:web</code></pre>
+          <p>Verification:</p>
+          <pre><code>npm run verify
+npm run smoke:api</code></pre>
+        </article>
+
+        <article class="card">
+          <h2>Operator App Links</h2>
+          <ul>
+            <li><a href="http://127.0.0.1:5173/#/" target="_blank" rel="noopener noreferrer">Overview</a></li>
+            <li><a href="http://127.0.0.1:5173/#/terminal" target="_blank" rel="noopener noreferrer">Terminal</a></li>
+            <li><a href="http://127.0.0.1:5173/#/markets" target="_blank" rel="noopener noreferrer">Markets</a></li>
+            <li><a href="http://127.0.0.1:5173/#/datasets" target="_blank" rel="noopener noreferrer">Datasets</a></li>
+            <li><a href="http://127.0.0.1:5173/#/orbits" target="_blank" rel="noopener noreferrer">Orbits</a></li>
+            <li><a href="http://127.0.0.1:5173/#/planner" target="_blank" rel="noopener noreferrer">Planner</a></li>
+            <li><a href="http://127.0.0.1:5173/#/retrieval" target="_blank" rel="noopener noreferrer">Retrieval Lab</a></li>
+            <li><a href="http://127.0.0.1:5173/#/benchmarks" target="_blank" rel="noopener noreferrer">Benchmarks</a></li>
+            <li><a href="http://127.0.0.1:5173/#/backtests" target="_blank" rel="noopener noreferrer">Backtests</a></li>
+            <li><a href="http://127.0.0.1:5173/#/risk" target="_blank" rel="noopener noreferrer">Risk</a></li>
+            <li><a href="http://127.0.0.1:5173/#/governance" target="_blank" rel="noopener noreferrer">Governance</a></li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>What’s Actually Here</h2>
+          <ul>
+            <li>FastAPI runtime with orbit extraction, retrieval, planner, benchmarks, promotions, and market plugin routes</li>
+            <li>Vue operator app with overview, terminal, markets, datasets, orbits, planner, retrieval, benchmarks, and governance surfaces</li>
+            <li>Plugin-driven market feeds: `demo-market-data`, `coinbase-public`, and `alpha-vantage`</li>
+            <li>Local durable paper broker under `data/artifacts/plugins/paper-broker/state.json`</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>Authoritative Docs</h2>
+          <ul>
+            <li><a href="./README.md">README.md</a></li>
+            <li><a href="./AGENTS.md">AGENTS.md</a></li>
+            <li><a href="./docs/PROJECT_AUDIT.md">docs/PROJECT_AUDIT.md</a></li>
+            <li><a href="./docs/PRODUCTION_ROADMAP.md">docs/PRODUCTION_ROADMAP.md</a></li>
+            <li><a href="./docs/REQUIREMENTS.md">docs/REQUIREMENTS.md</a></li>
+          </ul>
+        </article>
+      </section>
+
+      <footer>
+        Local defaults: web at <code>http://127.0.0.1:5173</code>, API at <code>http://127.0.0.1:8000</code>.
+      </footer>
+    </main>
+  </body>
+</html>

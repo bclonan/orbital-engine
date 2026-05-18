@@ -12,11 +12,11 @@ from orbit_api.plugins.base import MarketDataPlugin
 class AlphaVantagePlugin(MarketDataPlugin):
     def __init__(self, descriptor, context) -> None:
         super().__init__(descriptor, context)
-        self.api_key = os.getenv("ALPHAVANTAGE_API_KEY", "demo")
+        self.api_key = os.getenv("ALPHAVANTAGE_API_KEY", "").strip()
 
     def health(self) -> PluginHealth:
-        configured = self.api_key not in {"", "demo"}
-        detail = "API key detected." if configured else "Using demo key; best for IBM and light testing."
+        configured = bool(self.api_key)
+        detail = "API key detected." if configured else "Missing ALPHAVANTAGE_API_KEY."
         return PluginHealth(
             plugin_id=self.descriptor.id,
             kind=self.descriptor.kind,
@@ -27,6 +27,8 @@ class AlphaVantagePlugin(MarketDataPlugin):
         )
 
     def fetch_bars(self, symbols: list[str], timeframe: str, limit: int) -> dict[str, list[MarketBar]]:
+        if not self.api_key:
+            raise ValueError("Alpha Vantage plugin requires ALPHAVANTAGE_API_KEY.")
         bars: dict[str, list[MarketBar]] = {}
         with httpx.Client(timeout=20.0) as client:
             for symbol in symbols:

@@ -18,6 +18,13 @@ DEFAULT_STATE = {
 }
 
 
+def _atomic_write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_suffix(f"{path.suffix}.tmp")
+    temp_path.write_text(content, encoding="utf-8")
+    temp_path.replace(path)
+
+
 class PaperBrokerPlugin(ExecutionPlugin):
     def __init__(self, descriptor, context) -> None:
         super().__init__(descriptor, context)
@@ -130,4 +137,4 @@ class PaperBrokerPlugin(ExecutionPlugin):
         return json.loads(self.state_file.read_text(encoding="utf-8"))
 
     def _write_state(self, payload: dict) -> None:
-        self.state_file.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        _atomic_write_text(self.state_file, json.dumps(payload, indent=2))

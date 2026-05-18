@@ -4,10 +4,18 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
+from typing import Any
 
 from orbit_contracts import DatasetPayload, OverviewSnapshot, PromotionRecord, PromotionRequest, RunReceipt
 
 from orbit_api.domain.ports import ArtifactStore, DatasetRepository, PromotionRepository
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = path.with_suffix(f"{path.suffix}.tmp")
+    temp_path.write_text(content, encoding="utf-8")
+    temp_path.replace(path)
 
 
 class JsonDatasetRepository(DatasetRepository):
@@ -19,11 +27,13 @@ class JsonDatasetRepository(DatasetRepository):
 
     def load(self, dataset_id: str) -> DatasetPayload:
         path = self.base_path / f"{dataset_id}.json"
+        if not path.exists():
+            raise ValueError(f"Dataset '{dataset_id}' was not found under {self.base_path}.")
         return DatasetPayload.model_validate_json(path.read_text(encoding="utf-8"))
 
     def save(self, dataset: DatasetPayload) -> None:
         path = self.base_path / f"{dataset.dataset.id}.json"
-        path.write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
+        _atomic_write_text(path, dataset.model_dump_json(indent=2))
 
 
 class JsonArtifactStore(ArtifactStore):
@@ -37,11 +47,18 @@ class JsonArtifactStore(ArtifactStore):
             "receipt": receipt.model_dump(mode="json"),
             "snapshot": snapshot.model_dump(mode="json") if snapshot else None,
         }
-        (self.base_path / artifact_name).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        _atomic_write_text(self.base_path / artifact_name, json.dumps(payload, indent=2))
+        return artifact_name
+
+    def write_payload(self, prefix: str, payload: Any) -> str:
+        artifact_name = f"{prefix}-{uuid4().hex[:8]}.json"
+        _atomic_write_text(self.base_path / artifact_name, json.dumps(payload, indent=2))
         return artifact_name
 
     def read(self, artifact_name: str) -> dict:
         path = self.base_path / artifact_name
+        if not path.exists():
+            raise ValueError(f"Artifact '{artifact_name}' was not found.")
         return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -50,7 +67,7 @@ class JsonPromotionRepository(PromotionRepository):
         self.path = path
         self.path.parent.mkdir(parents=True, exist_ok=True)
         if not self.path.exists():
-            self.path.write_text("[]", encoding="utf-8")
+            _atomic_write_text(self.path, "[]")
 
     def list(self, dataset_id: str | None = None) -> list[PromotionRecord]:
         entries = json.loads(self.path.read_text(encoding="utf-8"))
@@ -73,5 +90,5 @@ class JsonPromotionRepository(PromotionRepository):
         )
         current = json.loads(self.path.read_text(encoding="utf-8"))
         current.append(record.model_dump(mode="json"))
-        self.path.write_text(json.dumps(current, indent=2), encoding="utf-8")
+        _atomic_write_text(self.path, json.dumps(current, indent=2))
         return record

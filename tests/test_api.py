@@ -146,3 +146,41 @@ def test_paper_order_flow_updates_portfolio():
     payload = order.json()
     assert payload["order"]["status"] == "filled"
     assert any(position["symbol"] == "ORB8" for position in payload["portfolio"]["positions"])
+
+
+def test_ingest_job_imports_live_dataset_snapshot():
+    generated_path = Path(__file__).resolve().parents[1] / "data" / "seed" / "market-regime-traces-live-test.json"
+    generated_path.unlink(missing_ok=True)
+    response = client.post(
+        "/ingest/jobs",
+        json={
+            "dataset_id": "market-regime-traces-live-test",
+            "source": "demo-market-data",
+            "symbols": ["ORB8", "HYBRID"],
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "completed"
+
+    dataset = client.get("/datasets/market-regime-traces-live-test")
+    assert dataset.status_code == 200
+    dataset_payload = dataset.json()
+    assert dataset_payload["dataset"]["id"] == "market-regime-traces-live-test"
+    assert len(dataset_payload["rows"]) == 2
+    generated_path.unlink(missing_ok=True)
+
+
+def test_feature_backfill_persists_real_feature_count():
+    response = client.post(
+        "/features/backfill",
+        json={
+            "dataset_id": "market-regime-traces",
+            "symbols": ["BTC", "ETH"],
+            "horizons": ["1h", "1d"],
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["features_generated"] >= 4
+    assert "Persisted" in payload["detail"]

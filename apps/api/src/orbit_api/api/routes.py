@@ -20,10 +20,11 @@ from orbit_contracts import (
     TerminalOverviewRequest,
 )
 
+from orbit_api.config import get_config
 from orbit_api.main import runtime
 
 router = APIRouter()
-DEFAULT_DATASET = "reference-orbit-sequences"
+CONFIG = get_config()
 
 
 @router.get("/health")
@@ -32,12 +33,12 @@ def health() -> dict[str, str]:
 
 
 @router.get("/overview")
-def overview(dataset_id: str = DEFAULT_DATASET):
+def overview(dataset_id: str = CONFIG.default_dataset):
     return runtime.overview(dataset_id)
 
 
 @router.get("/markets/overview")
-def market_overview(dataset_id: str = "market-regime-traces"):
+def market_overview(dataset_id: str = CONFIG.markets_dataset):
     return runtime.market_overview(dataset_id)
 
 
@@ -55,7 +56,7 @@ def backtest_market_series(request: BacktestRequest):
 def market_snapshot(request: MarketDataRequest):
     try:
         return runtime.market_snapshot(request)
-    except ValueError as exc:
+    except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
@@ -73,26 +74,32 @@ def plugin_health():
 def terminal_overview(request: TerminalOverviewRequest):
     try:
         return runtime.terminal_overview(request)
-    except ValueError as exc:
+    except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/paper/portfolio")
 def paper_portfolio(plugin_id: str = "paper-broker", market_plugin_id: str = "demo-market-data"):
-    return runtime.paper_portfolio(plugin_id, market_plugin_id)
+    try:
+        return runtime.paper_portfolio(plugin_id, market_plugin_id)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/paper/orders")
 def paper_order(request: PaperOrderRequest):
     try:
         return runtime.paper_order(request)
-    except ValueError as exc:
+    except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/paper/reset")
 def reset_paper_portfolio(plugin_id: str = "paper-broker"):
-    return runtime.reset_paper_portfolio(plugin_id)
+    try:
+        return runtime.reset_paper_portfolio(plugin_id)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.get("/datasets")
@@ -111,18 +118,24 @@ def import_dataset(payload: DatasetPayload):
 
 
 @router.post("/runs/extract")
-def run_extract(dataset_id: str = DEFAULT_DATASET):
+def run_extract(dataset_id: str = CONFIG.default_dataset):
     return runtime.extract(dataset_id)
 
 
 @router.post("/ingest/jobs")
 def create_ingest_job(request: IngestJobRequest):
-    return runtime.ingest_job(request)
+    try:
+        return runtime.ingest_job(request)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/features/backfill")
 def features_backfill(request: FeatureBackfillRequest):
-    return runtime.features_backfill(request)
+    try:
+        return runtime.features_backfill(request)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/memory/extract")
@@ -131,12 +144,12 @@ def memory_extract(request: MemoryExtractRequest):
 
 
 @router.get("/orbits")
-def get_orbits(dataset_id: str = DEFAULT_DATASET):
+def get_orbits(dataset_id: str = CONFIG.default_dataset):
     return runtime.get_orbits(dataset_id)
 
 
 @router.get("/rows/{row_id}")
-def get_row(row_id: str, dataset_id: str = DEFAULT_DATASET):
+def get_row(row_id: str, dataset_id: str = CONFIG.default_dataset):
     try:
         return runtime.get_row(dataset_id, row_id)
     except StopIteration as exc:
@@ -144,12 +157,12 @@ def get_row(row_id: str, dataset_id: str = DEFAULT_DATASET):
 
 
 @router.post("/retrieval/query")
-def retrieval_query(query: RetrievalQuery, dataset_id: str = DEFAULT_DATASET):
+def retrieval_query(query: RetrievalQuery, dataset_id: str = CONFIG.default_dataset):
     return runtime.retrieve(dataset_id, query)
 
 
 @router.post("/benchmarks/run")
-def run_benchmarks(dataset_id: str = DEFAULT_DATASET):
+def run_benchmarks(dataset_id: str = CONFIG.default_dataset):
     return runtime.benchmark(dataset_id)
 
 
@@ -164,12 +177,12 @@ def run_backtest(request: BacktestRunRequest):
 
 
 @router.get("/risk/portfolio")
-def get_risk_portfolio(dataset_id: str = "market-regime-traces"):
+def get_risk_portfolio(dataset_id: str = CONFIG.markets_dataset):
     return runtime.risk_portfolio(dataset_id)
 
 
 @router.post("/planner/score")
-def planner_score(request: PlannerScoreRequest, dataset_id: str = DEFAULT_DATASET):
+def planner_score(request: PlannerScoreRequest, dataset_id: str = CONFIG.default_dataset):
     try:
         return runtime.planner_score(dataset_id, request)
     except (KeyError, ValueError) as exc:
@@ -177,7 +190,7 @@ def planner_score(request: PlannerScoreRequest, dataset_id: str = DEFAULT_DATASE
 
 
 @router.get("/promotions")
-def list_promotions(dataset_id: str | None = DEFAULT_DATASET):
+def list_promotions(dataset_id: str | None = CONFIG.default_dataset):
     return runtime.list_promotions(dataset_id)
 
 
@@ -188,4 +201,7 @@ def promote(request: PromotionRequest):
 
 @router.get("/runs/{artifact_name}/artifacts")
 def get_artifact(artifact_name: str):
-    return runtime.artifact(artifact_name)
+    try:
+        return runtime.artifact(artifact_name)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
